@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="de"><head>
+<link rel="icon" type="image/png" href="../../assets/img/favicon.png">
+<script src="../../assets/js/firebase-config.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>VE-Log · HR-Übersicht</title>
+<link rel="stylesheet" href="../../assets/css/wartung.css"><link rel="stylesheet" href="../../assets/css/genehmigungen.css">
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.tabs button{padding:9px 16px;border:1px solid #d9dce2;border-radius:999px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:#232735}
+.tabs button[aria-selected="true"]{background:#8e2f2b;border-color:#8e2f2b;color:#fff}
+.gate-box{max-width:520px;margin:80px auto;padding:0 20px;text-align:center}
+.gate-box h1{color:#1d3557}
+.hr-admin ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.hr-admin li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e3e5ea;border-radius:10px;background:#fff}
+.hr-admin .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hr-admin select{flex:1 1 260px;padding:10px 12px;border:1px solid #c9ccd3;border-radius:8px;font:inherit;background:#fff}
+td.wrap{white-space:normal;max-width:260px}
+</style></head><body>
+<aside class="sidebar"><a class="brand" href="../mitarbeiter/dashboard.html"><img src="../../assets/img/logo.png" alt="VE-Log" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><b hidden>VE-Log</b><small>MITARBEITERPORTAL</small></a><div class="nav-label">ARBEITSPLATZ</div><nav><a href="../mitarbeiter/dashboard.html">▦ Dashboard</a><a href="personalmanagement.html">♙ Mitarbeiter</a><a href="../formulare/formular.html">▤ Formulare</a><a href="../mitarbeiter/urlaub.html">▦ Urlaub</a><a href="genehmigungen.html">✓ Genehmigungen</a><a class="active" href="hr-uebersicht.html">☰ HR-Übersicht</a><a href="../mitarbeiter/kommunikation.html">☏ Kommunikation</a></nav><div class="side-note">Alles für deinen Arbeitsalltag.<br>Einfach an einem Ort.</div></aside>
+<div class="shell"><header><div class="crumb">Personal / <strong>HR-Übersicht</strong></div><div class="user"><span class="avatar">VE</span><span><strong id="userName">Anmeldung wird geprüft</strong><br><span class="muted" id="userRole">Firebase-Konto</span></span></div></header>
+
+<main id="gate" class="gate-box"><h1>HR-Übersicht</h1><p id="gateText">Anmeldung und Berechtigung werden geprüft …</p><p><a href="../mitarbeiter/dashboard.html" style="color:#922f2b;font-weight:700">Zum Dashboard</a></p></main>
+
+<main id="main" hidden>
+<section class="intro"><div><div class="eyebrow">Personalabteilung</div><h1>HR-Übersicht</h1><p class="muted">Genehmigter Urlaub, genehmigte Formulare und Krankmeldungen aller Abteilungen. Diese Seite ist nur zum Ansehen.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="csvBtn">⬇ Als CSV (Excel) speichern</button></div></section>
+<div class="demo" id="notice" role="status" aria-live="polite">Daten werden geladen …</div>
+
+<section class="stats">
+<article class="stat"><div class="stat-label">Genehmigter Urlaub <span>▦</span></div><div class="metric" id="mLeave">—</div><div class="sub">Anträge</div></article>
+<article class="stat"><div class="stat-label">Genehmigte Formulare <span>▤</span></div><div class="metric" id="mForms">—</div><div class="sub">Nachweise &amp; Scheine</div></article>
+<article class="stat"><div class="stat-label">Krankmeldungen <span>✚</span></div><div class="metric" id="mSick">—</div><div class="sub">Einträge insgesamt</div></article>
+</section>
+
+<section class="panel"><div class="panel-head"><div><h2>Unterlagen</h2><p class="muted" style="font-size:12px;margin-top:4px" id="panelSub"></p></div><span class="tag" id="count">0 Einträge</span></div>
+<div class="tabs" role="tablist" aria-label="Bereich">
+<button type="button" role="tab" id="tabLeave" aria-selected="true" data-tab="leave">Urlaub</button>
+<button type="button" role="tab" id="tabForms" aria-selected="false" data-tab="forms">Formulare</button>
+<button type="button" role="tab" id="tabSick" aria-selected="false" data-tab="sick">Krankmeldungen</button>
+</div>
+<div class="toolbar"><input id="search" type="search" placeholder="Mitarbeiter oder Betreff suchen…" aria-label="Suchen">
+<select id="statusFilter" aria-label="Status"></select>
+<select id="deptFilter" aria-label="Abteilung"><option value="">Alle Abteilungen</option></select></div>
+<div class="table-wrap"><table><thead id="thead"></thead><tbody id="rows"></tbody></table></div>
+<div class="empty" id="empty" hidden>Keine Einträge für diese Auswahl.</div></section>
+
+<section class="panel hr-admin" id="adminPanel" hidden><div class="panel-head"><div><h2>HR-Berechtigte</h2><p class="muted" style="font-size:12px;margin-top:4px">Nur Administratoren sehen diesen Bereich. Wer hier eingetragen ist, darf diese HR-Übersicht öffnen (nur lesen).</p></div><span class="tag">ADMIN</span></div>
+<ul id="hrList"></ul>
+<div class="row"><select id="hrUserSelect" aria-label="Mitarbeiter auswählen"></select><button type="button" class="btn primary" id="hrAddBtn">HR-Zugriff geben</button></div>
+<p class="muted" id="hrMsg" style="font-size:12px;margin-top:8px"></p></section>
+</main></div>
+
+<dialog id="detail"><div class="dialog-head"><h2 id="dTitle">Eintrag</h2><button class="close" type="button" data-close aria-label="Schließen">×</button></div>
+<div class="detail"><dl id="dList"></dl>
+<div id="dPdf" hidden><button type="button" class="btn" id="pdfBtn">Formular (PDF) laden</button> <a id="pdfLink" class="btn primary" target="_blank" rel="noopener" hidden>PDF öffnen ↗</a><p class="muted" id="pdfMsg" style="font-size:12px;margin-top:6px"></p></div></div>
+<div class="dialog-actions"><button type="button" class="btn" data-close>Schließen</button></div></dialog>
+
+<script type="module">
+import {init, ref, get, set, onValue, STATUS_LABEL, ROLE_LABEL, niceDate, niceDateTime} from "../../assets/js/approvals.js";
+const $ = id => document.getElementById(id);
+const SICK_STATUS = ["Gemeldet", "Bestätigt", "Abgeschlossen"];
+let ctx = null, isAdmin = false, tab = "leave", approvals = [], sick = [], shown = [], pdfUrl = null, current = null;
+
+function notice(msg, error = false) {
+  const el = $("notice"); el.textContent = msg;
+  el.style.background = error ? "#fbeceb" : "#edf5ee"; el.style.color = error ? "#a43d38" : "#356342";
+}
+function deny(msg) { $("gateText").textContent = msg; $("gate").hidden = false; $("main").hidden = true; }
+const val = v => (v == null || v === "") ? "—" : String(v);
+const period = (a, b) => a ? niceDate(a) + (b && b !== a ? " – " + niceDate(b) : "") : "—";
+
+/* ---- Spaltendefinition je Bereich ---- */
+const VIEWS = {
+  leave: {
+    sub: "Urlaubsanträge aller Abteilungen mit Entscheidung und Zeitraum.",
+    cols: ["Mitarbeiter", "Abteilung", "Zeitraum", "Arbeitstage", "Vertretung", "Entschieden von", "Entschieden am", "Status"],
+    items: () => approvals.filter(v => v.type === "Urlaub"),
+    row: v => { const d = v.details || {}, dec = v.decision || {};
+      return [v.person, v.teamId, period(d.von, d.bis), d.tage, d.vertretung, dec.byName, dec.at ? niceDateTime(dec.at) : "", STATUS_LABEL[v.status] || v.status]; },
+    search: v => [v.person, v.title, v.teamId].join(" "),
+    statuses: [["approved", "Genehmigt"], ["all", "Alle Status"], ["open", "Offen"], ["rejected", "Abgelehnt"], ["withdrawn", "Zurückgezogen"]],
+    statusOf: v => v.status, dept: v => v.teamId,
+  },
+  forms: {
+    sub: "Eingereichte Formulare (Arbeitsnachweise, Lieferscheine …). Das PDF kannst du in der Detailansicht öffnen.",
+    cols: ["Mitarbeiter", "Abteilung", "Formular", "Titel", "Datum", "Entschieden von", "Entschieden am", "Status"],
+    items: () => approvals.filter(v => v.type === "Formular"),
+    row: v => { const d = v.details || {}, dec = v.decision || {};
+      return [v.person, v.teamId, d.formular, v.title, d.datum ? niceDate(d.datum) : "", dec.byName, dec.at ? niceDateTime(dec.at) : "", STATUS_LABEL[v.status] || v.status]; },
+    search: v => [v.person, v.title, v.teamId, (v.details || {}).formular].join(" "),
+    statuses: [["approved", "Genehmigt"], ["all", "Alle Status"], ["open", "Offen"], ["rejected", "Abgelehnt"], ["withdrawn", "Zurückgezogen"]],
+    statusOf: v => v.status, dept: v => v.teamId,
+  },
+  sick: {
+    sub: "Krankmeldungen mit Zeitraum und Bearbeitungsstand. Es werden keine Diagnosen gespeichert.",
+    cols: ["Mitarbeiter", "Meldung", "Von", "Bis", "Hinweis", "Status"],
+    items: () => sick,
+    row: v => [v.employeeName || v.employeeEmail, v.title, v.startDate ? niceDate(v.startDate) : "", v.endDate ? niceDate(v.endDate) : "", v.note, v.status],
+    search: v => [v.employeeName, v.employeeEmail, v.title, v.note].join(" "),
+    statuses: [["all", "Alle Status"], ...SICK_STATUS.map(s => [s, s])],
+    statusOf: v => v.status, dept: null,
+  },
+};
+
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  const view = VIEWS[t];
+  $("panelSub").textContent = view.sub;
+  const sf = $("statusFilter"); sf.replaceChildren();
+  view.statuses.forEach(([v, l]) => { const o = document.createElement("option"); o.value = v; o.textContent = l; sf.append(o); });
+  $("deptFilter").hidden = !view.dept;
+  $("thead").replaceChildren(); const tr = document.createElement("tr");
+  [...view.cols, "Aktion"].forEach(c => { const th = document.createElement("th"); th.textContent = c; tr.append(th); });
+  $("thead").append(tr);
+  fillDepartments();
+  render();
+}
+
+function fillDepartments() {
+  const sel = $("deptFilter"), keep = sel.value;
+  const names = [...new Set(approvals.map(v => v.teamId).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de"));
+  sel.replaceChildren();
+  const first = document.createElement("option"); first.value = ""; first.textContent = "Alle Abteilungen"; sel.append(first);
+  names.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n; sel.append(o); });
+  if (names.includes(keep)) sel.value = keep;
+}
+
+function render() {
+  const view = VIEWS[tab], q = $("search").value.toLocaleLowerCase("de-DE"), sf = $("statusFilter").value, df = $("deptFilter").value;
+  const list = view.items().filter(v =>
+    (!q || view.search(v).toLocaleLowerCase("de-DE").includes(q)) &&
+    (sf === "all" || view.statusOf(v) === sf) &&
+    (!df || !view.dept || view.dept(v) === df))
+    .sort((a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0));
+  shown = list.map(v => ({ v, cells: view.row(v) }));
+  const body = $("rows"); body.replaceChildren();
+  shown.forEach(({ v, cells }) => {
+    const tr = document.createElement("tr");
+    cells.forEach((c, i) => { const td = document.createElement("td"); if (view.cols[i] === "Hinweis" || view.cols[i] === "Titel") td.className = "wrap"; td.textContent = val(c); tr.append(td); });
+    const a = document.createElement("td"), b = document.createElement("button");
+    b.className = "mini"; b.textContent = "Ansehen"; b.onclick = () => openDetail(v); a.append(b); tr.append(a); body.append(tr);
+  });
+  $("empty").hidden = shown.length > 0;
+  $("count").textContent = shown.length + (shown.length === 1 ? " Eintrag" : " Einträge");
+  $("mLeave").textContent = approvals.filter(v => v.type === "Urlaub" && v.status === "approved").length;
+  $("mForms").textContent = approvals.filter(v => v.type === "Formular" && v.status === "approved").length;
+  $("mSick").textContent = sick.length;
+}
+
+/* ---- Detailansicht ---- */
+function dl(rows) {
+  const d = $("dList"); d.replaceChildren();
+  rows.filter(r => r[1]).forEach(([k, v]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; d.append(dt, dd); });
+}
+function openDetail(v) {
+  current = v; $("pdfLink").hidden = true; $("pdfMsg").textContent = ""; $("pdfBtn").disabled = false;
+  if (tab === "sick") {
+    $("dTitle").textContent = v.title || "Krankmeldung"; $("dPdf").hidden = true;
+    dl([["Mitarbeiter", v.employeeName], ["E-Mail", v.employeeEmail], ["Zeitraum", period(v.startDate, v.endDate)], ["Status", v.status], ["Hinweis", v.note],
+        ["Erfasst", v.createdAt ? niceDateTime(v.createdAt) : ""]]);
+  } else {
+    const d = v.details || {}, dec = v.decision || {};
+    $("dTitle").textContent = v.title;
+    $("dPdf").hidden = !v.refPath;
+    dl([["Art", v.type], ["Mitarbeiter", v.person], ["Abteilung", v.teamId], ["Eingereicht", v.dateLabel || niceDateTime(v.createdAt)], ["Gesendet an", v.assigneeName],
+        ["Zeitraum", d.von ? period(d.von, d.bis) : ""], ["Arbeitstage", d.tage], ["Vertretung", d.vertretung], ["Formular", d.formular], ["Datum", d.datum ? niceDate(d.datum) : ""],
+        ["Status", STATUS_LABEL[v.status]], ["Entschieden von", dec.byName ? dec.byName + (dec.byRole ? " (" + (ROLE_LABEL[dec.byRole] || dec.byRole) + ")" : "") : ""],
+        ["Entschieden am", dec.at ? niceDateTime(dec.at) : ""], [v.status === "rejected" ? "Begründung" : "Anmerkung", dec.reason]]);
+  }
+  if (!$("detail").open) $("detail").showModal();
+}
+$("pdfBtn").onclick = async () => {
+  $("pdfBtn").disabled = true; $("pdfMsg").textContent = "Wird geladen …";
+  try {
+    const pdf = (await get(ref(ctx.db, current.refPath + "/pdf"))).val();
+    if (!pdf || !pdf.base64) { $("pdfMsg").textContent = "Zu diesem Formular ist kein PDF hinterlegt."; return; }
+    const bin = atob(pdf.base64), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl); pdfUrl = URL.createObjectURL(new Blob([bytes], {type: "application/pdf"}));
+    $("pdfLink").href = pdfUrl; $("pdfLink").hidden = false; $("pdfMsg").textContent = pdf.filename || "";
+  } catch (e) { $("pdfMsg").textContent = "Formular nicht lesbar: " + e.message; $("pdfBtn").disabled = false; }
+};
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("detail").close());
+
+/* ---- CSV-Export der aktuellen Tabelle ---- */
+$("csvBtn").onclick = () => {
+  const view = VIEWS[tab], esc = t => '"' + String(t == null ? "" : t).replace(/"/g, '""') + '"';
+  const lines = [view.cols.map(esc).join(";"), ...shown.map(r => r.cells.map(esc).join(";"))];
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "hr-" + ({leave: "urlaub", forms: "formulare", sick: "krankmeldungen"})[tab] + "-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+/* ---- Admin: HR-Berechtigte verwalten ---- */
+async function loadHrAdmin() {
+  const msg = $("hrMsg");
+  try {
+    const [hrSnap, usersSnap] = await Promise.all([get(ref(ctx.db, "hrStaff")), get(ref(ctx.db, "users"))]);
+    const hr = hrSnap.val() || {}, users = usersSnap.val() || {};
+    const nameOf = uid => { const p = users[uid] || {}; return [p.vorname, p.nachname].filter(Boolean).join(" ") || p.benutzername || p.email || uid; };
+    const ul = $("hrList"); ul.replaceChildren();
+    const ids = Object.keys(hr).filter(k => hr[k] === true).sort((a, b) => nameOf(a).localeCompare(nameOf(b), "de"));
+    if (!ids.length) { const li = document.createElement("li"); li.textContent = "Noch niemand eingetragen."; ul.append(li); }
+    ids.forEach(uid => {
+      const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("button");
+      s.textContent = nameOf(uid) + ((users[uid] || {}).email ? " · " + users[uid].email : "");
+      b.className = "mini"; b.textContent = "Entfernen";
+      b.onclick = async () => {
+        if (!confirm(nameOf(uid) + " den HR-Zugriff entziehen?")) return;
+        try { await set(ref(ctx.db, "hrStaff/" + uid), null); loadHrAdmin(); } catch (e) { msg.textContent = "Nicht möglich: " + e.message; }
+      };
+      li.append(s, b); ul.append(li);
+    });
+    const sel = $("hrUserSelect"); sel.replaceChildren();
+    const first = document.createElement("option"); first.value = ""; first.textContent = "– Mitarbeiter auswählen –"; sel.append(first);
+    Object.keys(users).filter(u => hr[u] !== true).sort((a, b) => nameOf(a).localeCompare(nameOf(b), "de")).forEach(uid => {
+      const o = document.createElement("option"); o.value = uid; o.textContent = nameOf(uid) + (users[uid].teamId ? " (" + users[uid].teamId + ")" : ""); sel.append(o);
+    });
+    msg.textContent = "";
+  } catch (e) { msg.textContent = "HR-Berechtigte konnten nicht geladen werden: " + e.message; }
+}
+$("hrAddBtn").onclick = async () => {
+  const uid = $("hrUserSelect").value, msg = $("hrMsg");
+  if (!uid) { msg.textContent = "Bitte zuerst einen Mitarbeiter auswählen."; return; }
+  try { await set(ref(ctx.db, "hrStaff/" + uid), true); msg.textContent = "HR-Zugriff erteilt."; loadHrAdmin(); }
+  catch (e) { msg.textContent = "Nicht möglich: " + e.message + " (Firebase-Regeln für hrStaff veröffentlicht?)"; }
+};
+
+/* ---- Start ---- */
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+["search", "statusFilter", "deptFilter"].forEach(id => $(id).addEventListener(id === "search" ? "input" : "change", render));
+
+init({
+  onDenied: msg => deny(msg),
+  onReady: async c => {
+    ctx = c; isAdmin = c.role === "admin" || c.role === "superadmin";
+    let hr = false;
+    try { hr = (await get(ref(c.db, "hrStaff/" + c.user.uid))).val() === true; } catch (e) { /* kein Eintrag lesbar */ }
+    if (!isAdmin && !hr) { deny("Diese Seite ist nur für die Personalabteilung (HR) und Administratoren vorgesehen. Wende dich an einen Administrator, wenn du Zugriff brauchst."); return; }
+    $("userName").textContent = c.name; $("userRole").textContent = isAdmin ? (ROLE_LABEL[c.role] || c.role) : "Personalabteilung (HR)";
+    $("gate").hidden = true; $("main").hidden = false;
+    $("adminPanel").hidden = !isAdmin; if (isAdmin) loadHrAdmin();
+    setTab("leave");
+    notice("Angemeldet: " + c.name + " · nur Lesezugriff.");
+    onValue(ref(c.db, "approvals"), s => {
+      approvals = Object.entries(s.val() || {}).map(([id, v]) => ({...v, id})).filter(v => v.title && v.status);
+      fillDepartments(); render(); notice("Angemeldet: " + c.name + " · nur Lesezugriff. Stand: " + niceDateTime(Date.now()));
+    }, e => notice("Anträge nicht lesbar. Sind die neuen Firebase-Regeln veröffentlicht? (" + e.message + ")", true));
+    onValue(ref(c.db, "hrManagement/sickReports"), s => {
+      sick = Object.entries(s.val() || {}).map(([id, v]) => ({...v, id})).filter(v => v && v.title);
+      render();
+    }, e => notice("Krankmeldungen nicht lesbar. Sind die neuen Firebase-Regeln veröffentlicht? (" + e.message + ")", true));
+  },
+});
+</script>
+</body></html>
