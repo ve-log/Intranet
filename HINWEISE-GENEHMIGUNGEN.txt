@@ -1,0 +1,16 @@
+VE-LOG Intranet – Genehmigungen im Dashboard
+
+Änderung:
+- Der Link und die Dashboard-Kachel „Anträge & Genehmigungen“ werden im Mitarbeiter-Dashboard nur für Admin, Superadmin, Manager sowie Nutzer mit accountingStaff/{uid} == true angezeigt.
+- Die Anzeige wird anhand der Firebase-Rolle und des accountingStaff-Flags aktualisiert.
+- Bestehende Seiten, Formulare und Funktionen wurden beibehalten.
+
+Wichtig zur Firebase-Berechtigung:
+Die mitgelieferten Regeln erlauben accountingStaff zwar das Lesen von approvals, aber in approvals/{id}/.write ist eine Entscheidung durch accountingStaff nicht ausdrücklich freigegeben. Die Kachel-Sichtbarkeit allein verleiht keine Schreibrechte. Falls Buchhaltung Anträge genehmigen/ablehnen soll, muss dies in den Regeln ausdrücklich und passend zur Team-/Team-ID-Zuordnung freigegeben werden. Vor Veröffentlichung bitte die tatsächlichen produktiven Regeln mit dem Firebase Rules Simulator testen.
+
+Für Buchhaltung mit Team-Zuordnung:
+- Setze accountingStaff/{uid} auf true für die zuständigen Konten.
+- Stelle sicher, dass teamId im users/{uid} korrekt hinterlegt ist.
+- Die vorhandenen Regeln geben Buchhaltung aktuell keine Team-basierte Schreibberechtigung auf approvals.
+
+Das ZIP enthält den vollständigen Projektstand aus dem Upload mit der oben beschriebenen Dashboard-Anpassung.
