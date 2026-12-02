@@ -40,7 +40,7 @@
 <section aria-labelledby="areaTitle"><div class="section-heading"><div><h2 id="areaTitle">Verwaltungsbereiche <span id="areaCount" class="section-count" aria-live="polite">12 Bereiche</span></h2><p class="section-description">Die verfügbaren Werkzeuge sind nach Aufgabenbereichen geordnet.</p></div></div>
 <div class="toolbar"><div class="filters" role="group" aria-label="Verwaltungsbereiche filtern"><button class="filter-button" type="button" data-filter="alle" aria-pressed="true">Alle</button><button class="filter-button" type="button" data-filter="personal" aria-pressed="false">Personal</button><button class="filter-button" type="button" data-filter="zeiten" aria-pressed="false">Zeiten &amp; Urlaub</button><button class="filter-button" type="button" data-filter="dokumente" aria-pressed="false">Dokumente</button><button class="filter-button" type="button" data-filter="qualifikation" aria-pressed="false">Qualifikation</button><button class="filter-button" type="button" data-filter="austausch" aria-pressed="false">Austausch</button></div><div class="search"><svg class="icon" aria-hidden="true"><use href="#search"/></svg><label for="areaSearch" hidden>Verwaltungsbereiche durchsuchen</label><input id="areaSearch" type="search" placeholder="Bereich suchen …" autocomplete="off"></div></div>
 <div class="modules" id="areaGrid">
-<a class="module" href="genehmigungen.html" data-category="personal" id="approvalsModule" hidden><div class="module-top"><span class="icon-box green"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></span><span class="category-label">Personal</span></div><h3>Genehmigungen</h3><p>Eingereichte Urlaubsanträge und Formulare prüfen, genehmigen oder ablehnen.</p><span class="module-link">Genehmigungen öffnen <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span></a>
+<a class="module" href="genehmigungen.html" data-category="personal" id="approvalsModule"><div class="module-top"><span class="icon-box green"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></span><span class="category-label">Personal</span></div><h3>Genehmigungen</h3><p>Eingereichte Urlaubsanträge und Formulare prüfen, genehmigen oder ablehnen.</p><span class="module-link">Genehmigungen öffnen <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span></a>
 <a class="module" href="../mitarbeiter/kommunikation.html" data-category="austausch"><div class="module-top"><span class="icon-box blue"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg></span><span class="category-label">Austausch</span></div><h3>Kommunikation</h3><p>Informationen teilen, Fragen stellen und mit Mitarbeitern kommunizieren.</p><span class="module-link">Austausch öffnen <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span></a>
 <a class="module" href="personaluebersicht.html" data-category="personal"><div class="module-top"><span class="icon-box blue"><svg class="icon" aria-hidden="true"><use href="#users"/></svg></span><span class="category-label">Personal</span></div><h3>Personalübersicht</h3><p>Mitarbeiterdaten, Abteilungen und Kontaktinformationen verwalten.</p><span class="module-link">Bereich öffnen <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span></a>
 <a class="module" href="mitarbeiter-anlegen.html" data-category="personal"><div class="module-top"><span class="icon-box"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></span><span class="category-label">Personal</span></div><h3>Mitarbeiter anlegen</h3><p>Neue Mitarbeiter erfassen und Personalstammdaten anlegen.</p><span class="module-link">Bereich öffnen <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span></a>
@@ -63,18 +63,29 @@ import{getDatabase,ref,get}from'https://www.gstatic.com/firebasejs/12.19.0/fireb
 const firebaseConfig=window.VELOG_FIREBASE_CONFIG;
 const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);
 const roleLabels={admin:'Administrator',superadmin:'Superadministrator'};
-let activeUser=null;\nlet restrictedAccounting=false;
+let activeUser=null;
+let restrictedAccounting=false;
 function initials(text){return(text||'VE').split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase()||'VE'}
 function showGate(id){$('loading').hidden=true;$('authGate').hidden=id!=='authGate';$('denied').hidden=id!=='denied';$('app').hidden=true}
 async function loadAdminPage(user){
  activeUser=user;
  const roleSnapshot=await get(ref(db,'roles/'+user.uid));
  const role=roleSnapshot.exists()?roleSnapshot.val():null;
- if(!Object.hasOwn(roleLabels,role)){showGate('denied');return}
+ let accountingStaff=false;
+ try {
+  const accountingSnapshot=await get(ref(db,'accountingStaff/'+user.uid));
+  accountingStaff=accountingSnapshot.exists() && accountingSnapshot.val()===true;
+ } catch(error) {
+  console.warn('Buchhaltungsberechtigung konnte nicht geprüft werden.',error);
+ }
+ const isAdmin=role==='admin'||role==='superadmin';
+ if(!isAdmin&&!accountingStaff){showGate('denied');return}
+ restrictedAccounting=!isAdmin&&accountingStaff;
+ $('approvalsModule').hidden=false;
  let person={};
  try{const profileSnapshot=await get(ref(db,'users/'+user.uid));if(profileSnapshot.exists())person=profileSnapshot.val()||{}}catch(error){console.warn('Das optionale Benutzerprofil konnte nicht geladen werden.',error)}
  const displayName=[person.vorname,person.nachname].filter(value=>typeof value==='string'&&value.trim()).join(' ')||user.displayName||user.email||'Benutzer';
- $('userName').textContent=displayName;$('userRole').textContent=roleLabels[role];$('userAvatar').textContent=initials(displayName);$('accessRoleLabel').textContent=roleLabels[role]+'bereich';
+ $('userName').textContent=displayName;$('userRole').textContent=roleLabels[role]||(accountingStaff?'Buchhaltung':'Benutzer');$('userAvatar').textContent=initials(displayName);$('accessRoleLabel').textContent=roleLabels[role]?(roleLabels[role]+'bereich'):'Buchhaltung';
  $('loading').hidden=true;$('authGate').hidden=true;$('denied').hidden=true;$('app').hidden=false;
 }
 onAuthStateChanged(auth,async user=>{
@@ -89,6 +100,7 @@ let selectedCategory='alle';
 function filterAreas(){const query=$('areaSearch').value.trim().toLocaleLowerCase('de-DE');let count=0;document.querySelectorAll('#areaGrid .module').forEach(card=>{if(restrictedAccounting && card.id!=='approvalsModule'){card.hidden=true;return}const categoryMatch=selectedCategory==='alle'||card.dataset.category===selectedCategory;const queryMatch=card.textContent.toLocaleLowerCase('de-DE').includes(query);card.hidden=!(categoryMatch&&queryMatch);if(!card.hidden)count++});$('areaCount').textContent=count+' '+(count===1?'Bereich':'Bereiche');$('noAreas').hidden=count>0}
 $('areaSearch').addEventListener('input',filterAreas);
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{selectedCategory=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));filterAreas()}));
+filterAreas();
 </script>
 </body>
 </html>
