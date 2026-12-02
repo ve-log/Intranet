@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design · VE-Log</title>
+<link rel="icon" type="image/png" href="../../assets/img/favicon.png">
+<script src="../../assets/js/firebase-config.js"></script>
+<script src="../../assets/js/access.js"></script>
+<link rel="stylesheet" href="../../assets/css/einstellungen.css">
+<style>
+.design-wrap{max-width:980px;margin:0 auto}.design-intro{margin:18px 0 24px}.design-intro p{color:var(--muted);max-width:700px}
+.design-panel{background:var(--surface,#fff);border:1px solid var(--line,#e5e7eb);border-radius:16px;padding:24px;margin:18px 0;box-shadow:0 6px 24px #1720330b}
+.design-panel h2{margin:0 0 8px}.design-panel .hint{color:var(--muted);font-size:14px}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.theme-option{display:flex;align-items:center;gap:12px;border:1px solid var(--line,#ddd);border-radius:12px;padding:14px;cursor:pointer;background:var(--surface,#fff)}
+.theme-option:has(input:checked){outline:2px solid var(--brand,#8e2f2b);outline-offset:1px}.theme-option input{accent-color:var(--brand,#8e2f2b)}
+.swatch{width:38px;height:38px;border-radius:10px;display:block;flex:0 0 38px;border:1px solid #0001}
+.module-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:16px}
+.module-choice{display:flex;align-items:center;gap:10px;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:12px}
+.module-choice input{accent-color:var(--brand,#8e2f2b)}.module-choice span{font-weight:600}
+.design-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.design-actions button{border:0;border-radius:9px;padding:11px 17px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--brand,#8e2f2b);color:white}.secondary{background:#f1f3f5;color:#344054}
+.status{margin-top:14px;font-size:14px;color:var(--muted)}.status.error{color:#b42318}
+@media(max-width:600px){.design-panel{padding:17px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<div class="shell">
+<header class="topbar"><div class="breadcrumb"><a href="dashboard.html">Arbeitsplatz</a> &nbsp;/&nbsp; <a href="einstellungen.html">Einstellungen</a> &nbsp;/&nbsp; <strong>Design</strong></div><a class="quiet-button" href="einstellungen.html">← Einstellungen</a></header>
+<main id="main" class="design-wrap">
+<div class="design-intro"><div class="eyebrow">Dein Arbeitsplatz · Deine Auswahl</div><h1>Dashboard gestalten</h1><p>Stelle dein Dashboard so ein, wie du am liebsten arbeitest. Deine Auswahl wird für dein angemeldetes Konto in diesem Browser gespeichert und verändert nicht die Dashboards anderer Mitarbeiter.</p></div>
+<div class="design-panel"><h2>Design-Vorlage</h2><p class="hint">Wähle die Darstellung, die dir am besten gefällt.</p>
+<div class="theme-grid" role="radiogroup" aria-label="Design-Vorlage">
+<label class="theme-option"><input type="radio" name="theme" value=""><span class="swatch" style="background:linear-gradient(135deg,#18243b 50%,#f5f6f8 50%)"></span><span><strong>Business dunkel</strong><br><small>Standard</small></span></label>
+<label class="theme-option"><input type="radio" name="theme" value="minimal"><span class="swatch" style="background:linear-gradient(135deg,#fff 50%,#e9edf2 50%)"></span><span><strong>Hell &amp; minimal</strong><br><small>Ruhig und klar</small></span></label>
+<label class="theme-option"><input type="radio" name="theme" value="corporate"><span class="swatch" style="background:linear-gradient(135deg,#6b2220 50%,#b5524c 50%)"></span><span><strong>Corporate Rot</strong><br><small>VE-Log Farben</small></span></label>
+<label class="theme-option"><input type="radio" name="theme" value="dark"><span class="swatch" style="background:linear-gradient(135deg,#10141f 50%,#30384d 50%)"></span><span><strong>Dunkelmodus</strong><br><small>Dunkle Oberfläche</small></span></label>
+</div></div>
+<div class="design-panel"><h2>Deine Dashboard-Bereiche</h2><p class="hint">Blende Bereiche aus, die du selten brauchst. Deine Berechtigungen bleiben unverändert: Bereiche, für die du keine Freigabe hast, werden weiterhin nicht angezeigt.</p><div id="moduleChoices" class="module-list"></div>
+<div class="design-actions"><button class="primary" id="save" type="button">Auswahl speichern</button><button class="secondary" id="showAll" type="button">Alle Bereiche anzeigen</button><button class="secondary" id="reset" type="button">Standard wiederherstellen</button></div><p id="status" class="status" role="status" aria-live="polite"></p></div>
+</main></div>
+<script type="module">
+const $=id=>document.getElementById(id);
+const config=window.VELOG_FIREBASE_CONFIG;
+const options=[
+ ['zeiterfassung.html','Arbeitszeiten'],['krankmeldung.html','Krankmeldung'],['schulungen.html','Schulungen'],
+ ['../personal/personalmanagement.html','Personalmanagement'],['../betrieb/fahrzeuge.html','Fuhrpark'],
+ ['../formulare/formular.html','Formulare'],['urlaub.html','Urlaub'],
+ ['../personal/genehmigungen.html','Anträge & Genehmigungen'],['../personal/hr-uebersicht.html','HR & Buchhaltung']
+];
+const key=uid=>'velog:dashboard:preferences:'+uid;
+let uid=null,prefs={theme:'',hiddenModules:[],order:[]};
+function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error)}
+function load(){try{prefs={theme:'',hiddenModules:[],order:[],...JSON.parse(localStorage.getItem(key(uid))||'{}')}}catch{prefs={theme:'',hiddenModules:[],order:[]}}
+document.querySelectorAll('input[name="theme"]').forEach(r=>r.checked=r.value===prefs.theme);
+$('moduleChoices').replaceChildren();
+options.forEach(([id,label])=>{const row=document.createElement('label');row.className='module-choice';const check=document.createElement('input');check.type='checkbox';check.value=id;check.checked=!(prefs.hiddenModules||[]).includes(id);const text=document.createElement('span');text.textContent=label;row.append(check,text);$('moduleChoices').append(row)});
+}
+function save(){prefs.theme=document.querySelector('input[name="theme"]:checked')?.value||'';prefs.hiddenModules=Array.from($('moduleChoices').querySelectorAll('input:not(:checked)')).map(x=>x.value);try{localStorage.setItem(key(uid),JSON.stringify(prefs));status('Gespeichert. Dein Dashboard verwendet die Auswahl beim nächsten Öffnen.')}catch{status('Speichern im Browser ist nicht möglich. Prüfe die Browsereinstellungen.',true)}}
+$('save').addEventListener('click',save);
+$('showAll').addEventListener('click',()=>{$('moduleChoices').querySelectorAll('input').forEach(x=>x.checked=true);status('Alle Bereiche sind ausgewählt. Klicke auf „Auswahl speichern“.')});
+$('reset').addEventListener('click',()=>{prefs={theme:'',hiddenModules:[],order:[]};load();status('Standardauswahl geladen. Klicke auf „Auswahl speichern“, um sie zu übernehmen.')});
+async function start(){if(!config?.apiKey||!config?.authDomain||!config?.databaseURL){status('Firebase-Konfiguration fehlt. Bitte öffne die Seite über das VE-Log-Intranet.',true);return}
+try{const [appSDK,authSDK]=await Promise.all([import('https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js')]);const app=appSDK.getApps().length?appSDK.getApp():appSDK.initializeApp(config);authSDK.onAuthStateChanged(authSDK.getAuth(app),user=>{if(!user){$('main').hidden=true;status('Bitte melde dich zuerst über die VE-Log-Anmeldeseite an.',true);return}uid=user.uid;$('main').hidden=false;load();status('Angemeldet. Passe deine Auswahl an und speichere sie.')})}catch(e){status('Anmeldung konnte nicht geprüft werden. '+(e?.message||''),true)}}
+start();
+</script>
+</body></html>
