@@ -1,65 +1,66 @@
-# Update: Abteilungen, Genehmiger je Abteilung und HR-Übersicht
+# Genehmigungsablauf, Abteilungen, HR und Buchhaltung
 
-## Was ist neu?
+## Ablauf (für alle Formulare und Urlaub)
 
-1. **Konto erstellen** (Personal → Mitarbeiter anlegen): Neue Pflichtfelder
-   * **Abteilung** (Vorschlagsliste aus bestehenden Abteilungen oder neu eingeben)
-   * **Funktion**: *Mitarbeiter* oder *Genehmiger (Manager / Bauleiter)*
-   * Haken **Personalabteilung (HR)**: gibt Zugriff auf die HR-Übersicht
-2. **Genehmiger nur für die eigene Abteilung**
-   * Ein Genehmiger sieht und entscheidet nur Anträge von Mitarbeitern **seiner Abteilung**.
-   * Im Urlaubsantrag werden dem Mitarbeiter nur Genehmiger **seiner Abteilung** angeboten.
-   * Dieser Schutz wird in den Firebase-Regeln erzwungen, nicht nur auf der Seite angezeigt.
-   * Administratoren und Superadministratoren sehen weiterhin alles.
-3. **HR-Übersicht** (`Personal → HR-Übersicht`, nur lesen)
-   * Reiter **Urlaub**, **Formulare** (mit PDF) und **Krankmeldungen**
-   * Suche, Filter nach Status und Abteilung, Export als CSV (Excel)
-   * Administratoren verwalten dort unter „HR-Berechtigte“, wer HR-Zugriff hat.
-   * Der Link „HR-Übersicht“ erscheint im Menü nur für HR und Administratoren.
+1. **Mitarbeiter oder Gast** füllt ein Formular aus (alle 9 Formulare haben das Feld **„Senden an“**)
+   und wählt den **Genehmiger**. Danach **„Speichern und zur Genehmigung senden“**.
+2. Der Genehmiger bekommt den Antrag **in sein Konto** (Menü „Genehmigungen“ mit rotem Zähler und
+   Hinweis „N Anträge warten auf deine Entscheidung“) **und per E-Mail**.
+3. Er klickt **Genehmigen** oder **Ablehnen**. Bei einer Ablehnung ist eine **Begründung Pflicht**.
+4. Der Antragsteller bekommt das Ergebnis **per E-Mail** und **im Portal** (Hinweis beim nächsten
+   Öffnen, bei Ablehnung mit der Begründung). Zu sehen auch unter „Genehmigungen“ → „Meine Anträge“.
+5. Sobald **genehmigt** ist, gehen **HR und Buchhaltung** automatisch eine **E-Mail** (Formulare mit
+   **PDF im Anhang**). Alle genehmigten Vorgänge stehen außerdem in der **HR-Übersicht**.
 
-## So spielst du das Update ein (Reihenfolge einhalten)
+## Abteilungen
+* Beim Konto anlegen sind **Abteilung** und **Funktion** (Mitarbeiter / Genehmiger) Pflicht.
+* Ein Genehmiger entscheidet nur Anträge von Mitarbeitern **seiner Abteilung**
+  (oder Anträge, die direkt an ihn gesendet wurden). Beim **Urlaub** werden dem Mitarbeiter nur
+  Genehmiger der eigenen Abteilung angeboten.
+* Bei **Formularen** legt der Administrator je Vorlage fest, wer genehmigt
+  (*Personal → Genehmiger je Vorlage*). Das darf abteilungsübergreifend sein.
 
-### Schritt 1 – Firebase-Regeln veröffentlichen (wichtig, zuerst)
-Firebase-Konsole → Realtime Database → **Regeln** → den kompletten Inhalt von
-`firebase\database.rules.json` einfügen → **Veröffentlichen**.
-(Alternativ per Konsole im Projektordner: `firebase deploy --only database`)
+## Gäste
+Gäste können jetzt ebenfalls Formulare an einen Genehmiger senden und sehen den Status unter
+**Meine Genehmigungen**. Sie sehen dafür die **Namen** der Genehmiger (keine E-Mail-Adressen).
 
-### Schritt 2 – Cloud Function aktualisieren
-Die Datei `firebase\functions\index.js` ersetzt die Datei `functions\index.js` im Projekt.
-Danach: `firebase deploy --only functions`
-(Sie speichert zusätzlich die Abteilung eines Genehmigers in der Empfängerliste.)
+## HR und Buchhaltung
+* **Konto anlegen:** Haken **Personalabteilung (HR)** und/oder **Buchhaltung**.
+* **Bestehende Person:** als Administrator *HR-Übersicht* öffnen → unten „Berechtigte“ →
+  Person und Gruppe wählen → **Zugriff geben**.
+* **HR** sieht Urlaub, Formulare **und Krankmeldungen**. **Buchhaltung** sieht Urlaub und Formulare
+  (keine Krankmeldungen). Beide nur lesend.
+* **Sammel-Postfächer (optional):** `HR_NOTIFY_EMAILS` und `ACCOUNTING_NOTIFY_EMAILS`
+  (z. B. `hr@ve-log.de`, `buchhaltung@ve-log.de`) werden beim Deploy der Functions abgefragt. Sie erhalten
+  die E-Mails zusätzlich oder statt der Einzelkonten. Leer lassen = nur die eingetragenen Konten.
 
-### Schritt 3 – Webseite auf den IIS-Server kopieren
-Inhalt von `intranet\` nach `C:\inetpub\intranet` kopieren und vorhandene Dateien überschreiben.
-Kein Neustart nötig. Im Browser einmal **Strg + F5** drücken.
+## Einspielen (Reihenfolge einhalten)
 
-### Schritt 4 – Empfängerliste einmal neu aufbauen
-Als Administrator: *Genehmigungen* → Knopf **Empfängerliste aktualisieren**.
-Damit bekommen alle bestehenden Genehmiger ihre Abteilung in die Liste.
+1. **Sicherung:** Realtime Database als JSON exportieren.
+2. **Firebase-Regeln** aus `database.rules.json` in der Konsole veröffentlichen
+   (oder `firebase deploy --only database`).
+3. **Cloud Functions** deployen: `firebase deploy --only functions`
+   (neue Funktion `antragGenehmigtInfo`; die Fragen nach `HR_NOTIFY_EMAILS` und
+   `ACCOUNTING_NOTIFY_EMAILS` darfst du mit Enter leer lassen). Blaze-Tarif nötig,
+   siehe `docs/GENEHMIGUNG-EMAIL-SETUP.md`.
+4. **Webseite veröffentlichen:** `firebase deploy --only hosting` (siehe `docs/VEROEFFENTLICHEN.md`,
+   kein eigener Webserver nötig). Danach im Browser **Strg + F5**.
+5. Als Administrator: *Genehmigungen* → **Empfängerliste aktualisieren**.
+6. Bestehende Mitarbeiter und Genehmiger: *Benutzerverwaltung* → **Team-ID** und **Abteilung** mit
+   gleicher Schreibweise setzen (z. B. `Tiefbau`).
+7. HR- und Buchhaltungs-Konten festlegen (siehe oben).
 
-### Schritt 5 – Bestehende Konten zuordnen
-Für alle **bereits vorhandenen** Mitarbeiter und Genehmiger:
-*Personal → Benutzerverwaltung* → Person bearbeiten → Felder **Team-ID** und **Abteilung**
-mit demselben Namen füllen, z. B. `Tiefbau`.
-Wichtig: Die **Team-ID** entscheidet. Genehmiger und Mitarbeiter müssen **exakt dieselbe Team-ID** haben
-(gleiche Schreibweise).
-Ohne Team-ID kann ein Genehmiger nur Anträge sehen, die direkt an ihn gesendet wurden.
+## Testen (5 Minuten)
+1. Test-Mitarbeiter (Abteilung A) und Test-Genehmiger (Abteilung A) anlegen.
+2. Als Mitarbeiter ein Formular senden → Genehmiger sieht Zähler, Hinweis und E-Mail.
+3. Als Genehmiger **ablehnen ohne Begründung** (muss blockiert werden), dann mit Begründung.
+4. Mitarbeiter sieht Hinweis „Abgelehnt“ mit Begründung. Erneut senden → **genehmigen**.
+5. HR/Buchhaltung: E-Mail mit PDF kommt an, Eintrag in der HR-Übersicht.
 
-### Schritt 6 – HR festlegen
-* Neues HR-Konto: beim Anlegen den Haken **Personalabteilung (HR)** setzen.
-* Bestehende Person: als Administrator *HR-Übersicht* öffnen → unten **HR-Berechtigte** →
-  Person auswählen → **HR-Zugriff geben**.
-
-## Gut zu wissen
-
-* **Formulare (Lieferschein, Arbeitsnachweis …):** Wer ein Formular genehmigt, legt weiterhin der
-  Administrator je Vorlage fest (*Genehmiger je Vorlage*). Das kann bewusst abteilungsübergreifend sein
-  und wurde nicht verändert.
-* **HR sieht alle Formulare** aller Abteilungen (auch Entwürfe, wenn sie die Nachweise direkt öffnet).
-  Die Oberfläche zeigt standardmäßig nur genehmigte Einträge, der Zugriff ist aber technisch nicht
-  auf „genehmigt“ beschränkt.
-* **Krankmeldungen:** Es werden nur Zeitraum, Status und Hinweis gespeichert, keine Diagnosen.
-  Die Abteilungsfilterung gibt es dort nicht, weil die Meldungen keine Abteilung speichern.
-* HR darf **nur ansehen**, nicht genehmigen oder ändern.
-* Bitte vor dem Einspielen eine Sicherung der Realtime Database exportieren
-  (Konsole → Realtime Database → ⋮ → JSON exportieren).
+## Wichtig zu wissen
+* Der Hinweis im Portal erscheint auf Dashboard, Urlaub, Formulare und Genehmigungen.
+  Die E-Mail ist der zuverlässige Hinweis, wenn jemand das Portal nicht geöffnet hat.
+* Ein Genehmiger ohne E-Mail-Adresse im Konto bekommt nur den Hinweis im Portal.
+* HR und Buchhaltung dürfen technisch alle Formulare lesen, auch Entwürfe
+  (die Oberfläche zeigt standardmäßig nur genehmigte).
+* Krankmeldungen enthalten keine Diagnosen und keine Abteilung.

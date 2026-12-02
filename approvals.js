@@ -43,7 +43,7 @@ export function workdays(von, bis) {
  * { db, user, role, name, profile } an onReady. Gäste und unbekannte Rollen -> onDenied(text).
  * Mit redirect:false wird bei fehlender Anmeldung nicht weitergeleitet, sondern onDenied aufgerufen.
  */
-export function init({ onReady, onDenied, redirect = true }) {
+export function init({ onReady, onDenied, redirect = true, allowGuest = false }) {
   const config = window.VELOG_FIREBASE_CONFIG;
   const app = getApps().length ? getApps()[0] : initializeApp(config);
   const auth = getAuth(app);
@@ -60,10 +60,10 @@ export function init({ onReady, onDenied, redirect = true }) {
     let role = null;
     try { role = (await get(ref(db, "roles/" + user.uid))).val(); }
     catch (e) { onDenied("Deine Berechtigung konnte nicht geprüft werden."); return; }
-    if (!STAFF.includes(role)) { onDenied("Dieser Bereich ist für Mitarbeiter vorgesehen. Gastkonten haben hier keinen Zugriff."); return; }
+    if (!STAFF.includes(role) && !(allowGuest && role === "gast")) { onDenied("Dieser Bereich ist für Mitarbeiter vorgesehen. Gastkonten haben hier keinen Zugriff."); return; }
     let profile = {};
     try { profile = (await get(ref(db, "users/" + user.uid))).val() || {}; } catch (e) { /* Name optional */ }
-    const name = [profile.vorname, profile.nachname].filter(Boolean).join(" ").trim() || user.displayName || user.email || "Mitarbeiter";
+    const name = [profile.vorname, profile.nachname].filter(Boolean).join(" ").trim() || user.displayName || user.email || (role === "gast" ? "Gast" : "Mitarbeiter");
     onReady({ db, user, role, name, profile });
   });
 }
