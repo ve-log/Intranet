@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="de"><head>
 <link rel="icon" type="image/png" href="../../assets/img/favicon.png">
 <script src="../../assets/js/firebase-config.js"></script>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>VE-Log · HR-Übersicht</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>VE-Log · HR &amp; Buchhaltung</title>
 <link rel="stylesheet" href="../../assets/css/wartung.css"><link rel="stylesheet" href="../../assets/css/genehmigungen.css">
 <style>
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
@@ -16,12 +16,12 @@
 td.wrap{white-space:normal;max-width:260px}
 </style></head><body>
 <aside class="sidebar"><a class="brand" href="../mitarbeiter/dashboard.html"><img src="../../assets/img/logo.png" alt="VE-Log" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><b hidden>VE-Log</b><small>MITARBEITERPORTAL</small></a><div class="nav-label">ARBEITSPLATZ</div><nav><a href="../mitarbeiter/dashboard.html">▦ Dashboard</a><a href="personalmanagement.html">♙ Mitarbeiter</a><a href="../formulare/formular.html">▤ Formulare</a><a href="../mitarbeiter/urlaub.html">▦ Urlaub</a><a href="genehmigungen.html">✓ Genehmigungen</a><a class="active" href="hr-uebersicht.html">☰ HR-Übersicht</a><a href="../mitarbeiter/kommunikation.html">☏ Kommunikation</a></nav><div class="side-note">Alles für deinen Arbeitsalltag.<br>Einfach an einem Ort.</div></aside>
-<div class="shell"><header><div class="crumb">Personal / <strong>HR-Übersicht</strong></div><div class="user"><span class="avatar">VE</span><span><strong id="userName">Anmeldung wird geprüft</strong><br><span class="muted" id="userRole">Firebase-Konto</span></span></div></header>
+<div class="shell"><header><div class="crumb">Personal / <strong>HR &amp; Buchhaltung</strong></div><div class="user"><span class="avatar">VE</span><span><strong id="userName">Anmeldung wird geprüft</strong><br><span class="muted" id="userRole">Firebase-Konto</span></span></div></header>
 
 <main id="gate" class="gate-box"><h1>HR-Übersicht</h1><p id="gateText">Anmeldung und Berechtigung werden geprüft …</p><p><a href="../mitarbeiter/dashboard.html" style="color:#922f2b;font-weight:700">Zum Dashboard</a></p></main>
 
 <main id="main" hidden>
-<section class="intro"><div><div class="eyebrow">Personalabteilung</div><h1>HR-Übersicht</h1><p class="muted">Genehmigter Urlaub, genehmigte Formulare und Krankmeldungen aller Abteilungen. Diese Seite ist nur zum Ansehen.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="csvBtn">⬇ Als CSV (Excel) speichern</button></div></section>
+<section class="intro"><div><div class="eyebrow">Personalabteilung &amp; Buchhaltung</div><h1>HR- &amp; Buchhaltungs-Übersicht</h1><p class="muted">Genehmigter Urlaub, genehmigte Formulare (mit PDF) und Krankmeldungen. Nach jeder Genehmigung erhältst du zusätzlich eine E-Mail. Diese Seite ist nur zum Ansehen.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" id="csvBtn">⬇ Als CSV (Excel) speichern</button></div></section>
 <div class="demo" id="notice" role="status" aria-live="polite">Daten werden geladen …</div>
 
 <section class="stats">
@@ -42,9 +42,9 @@ td.wrap{white-space:normal;max-width:260px}
 <div class="table-wrap"><table><thead id="thead"></thead><tbody id="rows"></tbody></table></div>
 <div class="empty" id="empty" hidden>Keine Einträge für diese Auswahl.</div></section>
 
-<section class="panel hr-admin" id="adminPanel" hidden><div class="panel-head"><div><h2>HR-Berechtigte</h2><p class="muted" style="font-size:12px;margin-top:4px">Nur Administratoren sehen diesen Bereich. Wer hier eingetragen ist, darf diese HR-Übersicht öffnen (nur lesen).</p></div><span class="tag">ADMIN</span></div>
+<section class="panel hr-admin" id="adminPanel" hidden><div class="panel-head"><div><h2>HR &amp; Buchhaltung: Berechtigte</h2><p class="muted" style="font-size:12px;margin-top:4px">Nur Administratoren sehen diesen Bereich. Wer hier eingetragen ist, darf diese Übersicht öffnen (nur lesen) und erhält nach jeder Genehmigung eine E-Mail. HR sieht zusätzlich die Krankmeldungen, die Buchhaltung nicht.</p></div><span class="tag">ADMIN</span></div>
 <ul id="hrList"></ul>
-<div class="row"><select id="hrUserSelect" aria-label="Mitarbeiter auswählen"></select><button type="button" class="btn primary" id="hrAddBtn">HR-Zugriff geben</button></div>
+<div class="row"><select id="hrUserSelect" aria-label="Mitarbeiter auswählen"></select><select id="hrGroupSelect" aria-label="Gruppe" style="flex:0 1 160px"><option value="hrStaff">HR</option><option value="accountingStaff">Buchhaltung</option></select><button type="button" class="btn primary" id="hrAddBtn">Zugriff geben</button></div>
 <p class="muted" id="hrMsg" style="font-size:12px;margin-top:8px"></p></section>
 </main></div>
 
@@ -57,7 +57,7 @@ td.wrap{white-space:normal;max-width:260px}
 import {init, ref, get, set, onValue, STATUS_LABEL, ROLE_LABEL, niceDate, niceDateTime} from "../../assets/js/approvals.js";
 const $ = id => document.getElementById(id);
 const SICK_STATUS = ["Gemeldet", "Bestätigt", "Abgeschlossen"];
-let ctx = null, isAdmin = false, tab = "leave", approvals = [], sick = [], shown = [], pdfUrl = null, current = null;
+let ctx = null, isAdmin = false, canSick = true, tab = "leave", approvals = [], sick = [], shown = [], pdfUrl = null, current = null;
 
 function notice(msg, error = false) {
   const el = $("notice"); el.textContent = msg;
@@ -190,39 +190,43 @@ $("csvBtn").onclick = () => {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 
-/* ---- Admin: HR-Berechtigte verwalten ---- */
+/* ---- Admin: HR- und Buchhaltungs-Berechtigte verwalten ---- */
+const GROUPS = { hrStaff: "HR", accountingStaff: "Buchhaltung" };
 async function loadHrAdmin() {
   const msg = $("hrMsg");
   try {
-    const [hrSnap, usersSnap] = await Promise.all([get(ref(ctx.db, "hrStaff")), get(ref(ctx.db, "users"))]);
-    const hr = hrSnap.val() || {}, users = usersSnap.val() || {};
+    const [hrSnap, accSnap, usersSnap] = await Promise.all([get(ref(ctx.db, "hrStaff")), get(ref(ctx.db, "accountingStaff")), get(ref(ctx.db, "users"))]);
+    const groups = { hrStaff: hrSnap.val() || {}, accountingStaff: accSnap.val() || {} }, users = usersSnap.val() || {};
     const nameOf = uid => { const p = users[uid] || {}; return [p.vorname, p.nachname].filter(Boolean).join(" ") || p.benutzername || p.email || uid; };
     const ul = $("hrList"); ul.replaceChildren();
-    const ids = Object.keys(hr).filter(k => hr[k] === true).sort((a, b) => nameOf(a).localeCompare(nameOf(b), "de"));
-    if (!ids.length) { const li = document.createElement("li"); li.textContent = "Noch niemand eingetragen."; ul.append(li); }
-    ids.forEach(uid => {
-      const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("button");
-      s.textContent = nameOf(uid) + ((users[uid] || {}).email ? " · " + users[uid].email : "");
+    const entries = [];
+    Object.keys(GROUPS).forEach(g => Object.keys(groups[g]).filter(k => groups[g][k] === true).forEach(uid => entries.push([g, uid])));
+    entries.sort((x, y) => nameOf(x[1]).localeCompare(nameOf(y[1]), "de") || x[0].localeCompare(y[0]));
+    if (!entries.length) { const li = document.createElement("li"); li.textContent = "Noch niemand eingetragen."; ul.append(li); }
+    entries.forEach(([g, uid]) => {
+      const li = document.createElement("li"), sp = document.createElement("span"), tag = document.createElement("span"), b = document.createElement("button");
+      sp.textContent = nameOf(uid) + ((users[uid] || {}).email ? " · " + users[uid].email : "");
+      tag.className = "tag"; tag.textContent = GROUPS[g]; tag.style.marginLeft = "8px"; sp.append(tag);
       b.className = "mini"; b.textContent = "Entfernen";
       b.onclick = async () => {
-        if (!confirm(nameOf(uid) + " den HR-Zugriff entziehen?")) return;
-        try { await set(ref(ctx.db, "hrStaff/" + uid), null); loadHrAdmin(); } catch (e) { msg.textContent = "Nicht möglich: " + e.message; }
+        if (!confirm(nameOf(uid) + " den Zugriff (" + GROUPS[g] + ") entziehen?")) return;
+        try { await set(ref(ctx.db, g + "/" + uid), null); loadHrAdmin(); } catch (e) { msg.textContent = "Nicht möglich: " + e.message; }
       };
-      li.append(s, b); ul.append(li);
+      li.append(sp, b); ul.append(li);
     });
     const sel = $("hrUserSelect"); sel.replaceChildren();
     const first = document.createElement("option"); first.value = ""; first.textContent = "– Mitarbeiter auswählen –"; sel.append(first);
-    Object.keys(users).filter(u => hr[u] !== true).sort((a, b) => nameOf(a).localeCompare(nameOf(b), "de")).forEach(uid => {
+    Object.keys(users).sort((a, b) => nameOf(a).localeCompare(nameOf(b), "de")).forEach(uid => {
       const o = document.createElement("option"); o.value = uid; o.textContent = nameOf(uid) + (users[uid].teamId ? " (" + users[uid].teamId + ")" : ""); sel.append(o);
     });
     msg.textContent = "";
-  } catch (e) { msg.textContent = "HR-Berechtigte konnten nicht geladen werden: " + e.message; }
+  } catch (e) { msg.textContent = "Berechtigte konnten nicht geladen werden: " + e.message; }
 }
 $("hrAddBtn").onclick = async () => {
-  const uid = $("hrUserSelect").value, msg = $("hrMsg");
+  const uid = $("hrUserSelect").value, group = $("hrGroupSelect").value, msg = $("hrMsg");
   if (!uid) { msg.textContent = "Bitte zuerst einen Mitarbeiter auswählen."; return; }
-  try { await set(ref(ctx.db, "hrStaff/" + uid), true); msg.textContent = "HR-Zugriff erteilt."; loadHrAdmin(); }
-  catch (e) { msg.textContent = "Nicht möglich: " + e.message + " (Firebase-Regeln für hrStaff veröffentlicht?)"; }
+  try { await set(ref(ctx.db, group + "/" + uid), true); msg.textContent = "Zugriff (" + GROUPS[group] + ") erteilt."; loadHrAdmin(); }
+  catch (e) { msg.textContent = "Nicht möglich: " + e.message + " (Firebase-Regeln veröffentlicht?)"; }
 };
 
 /* ---- Start ---- */
@@ -233,10 +237,13 @@ init({
   onDenied: msg => deny(msg),
   onReady: async c => {
     ctx = c; isAdmin = c.role === "admin" || c.role === "superadmin";
-    let hr = false;
+    let hr = false, acc = false;
     try { hr = (await get(ref(c.db, "hrStaff/" + c.user.uid))).val() === true; } catch (e) { /* kein Eintrag lesbar */ }
-    if (!isAdmin && !hr) { deny("Diese Seite ist nur für die Personalabteilung (HR) und Administratoren vorgesehen. Wende dich an einen Administrator, wenn du Zugriff brauchst."); return; }
-    $("userName").textContent = c.name; $("userRole").textContent = isAdmin ? (ROLE_LABEL[c.role] || c.role) : "Personalabteilung (HR)";
+    try { acc = (await get(ref(c.db, "accountingStaff/" + c.user.uid))).val() === true; } catch (e) { /* kein Eintrag lesbar */ }
+    if (!isAdmin && !hr && !acc) { deny("Diese Seite ist nur für die Personalabteilung (HR), die Buchhaltung und Administratoren vorgesehen. Wende dich an einen Administrator, wenn du Zugriff brauchst."); return; }
+    canSick = isAdmin || hr;
+    $("userName").textContent = c.name; $("userRole").textContent = isAdmin ? (ROLE_LABEL[c.role] || c.role) : (hr && acc ? "HR & Buchhaltung" : hr ? "Personalabteilung (HR)" : "Buchhaltung");
+    $("tabSick").hidden = !canSick; $("mSick").closest("article").hidden = !canSick;
     $("gate").hidden = true; $("main").hidden = false;
     $("adminPanel").hidden = !isAdmin; if (isAdmin) loadHrAdmin();
     setTab("leave");
@@ -245,7 +252,7 @@ init({
       approvals = Object.entries(s.val() || {}).map(([id, v]) => ({...v, id})).filter(v => v.title && v.status);
       fillDepartments(); render(); notice("Angemeldet: " + c.name + " · nur Lesezugriff. Stand: " + niceDateTime(Date.now()));
     }, e => notice("Anträge nicht lesbar. Sind die neuen Firebase-Regeln veröffentlicht? (" + e.message + ")", true));
-    onValue(ref(c.db, "hrManagement/sickReports"), s => {
+    if (canSick) onValue(ref(c.db, "hrManagement/sickReports"), s => {
       sick = Object.entries(s.val() || {}).map(([id, v]) => ({...v, id})).filter(v => v && v.title);
       render();
     }, e => notice("Krankmeldungen nicht lesbar. Sind die neuen Firebase-Regeln veröffentlicht? (" + e.message + ")", true));

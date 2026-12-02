@@ -37,6 +37,7 @@
     <div class="field"><label for="department">Abteilung *</label><input id="department" name="department" maxlength="100" list="departmentList" autocomplete="off" required placeholder="z. B. Tiefbau, Logistik, Verwaltung"><datalist id="departmentList"></datalist><p class="helper" style="margin-top:6px">Bestehende Abteilung wählen oder neu eingeben. Auf die Schreibweise achten: Groß-/Kleinschreibung zählt, „Tiefbau“ und „Tief-Bau“ sind verschiedene Abteilungen.</p></div>
     <div class="field"><label for="accountRole">Funktion im Genehmigungsablauf *</label><select id="accountRole" name="accountRole"><option value="mitarbeiter">Mitarbeiter</option><option value="manager">Genehmiger (Manager / Bauleiter)</option></select><p class="helper" style="margin-top:6px" id="roleHelp">Ein Genehmiger kann Urlaub und Formulare nur für Mitarbeiter seiner eigenen Abteilung genehmigen oder ablehnen.</p></div>
     <div class="field"><label for="isHr">Personalabteilung (HR)</label><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="isHr" name="isHr" type="checkbox" style="margin-top:3px"><span>Darf alle genehmigten Formulare, Urlaube und Krankmeldungen in der HR-Übersicht einsehen (nur lesen). Die Person bleibt normaler Mitarbeiter bzw. Genehmiger.</span></label></div>
+    <div class="field"><label for="isAcc">Buchhaltung</label><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="isAcc" name="isAcc" type="checkbox" style="margin-top:3px"><span>Erhält jede genehmigte Entscheidung per E-Mail (Formulare mit PDF) und sieht sie in der Übersicht (nur lesen, ohne Krankmeldungen).</span></label></div>
    </div>
    <p class="helper">Ein Mitarbeiterkonto wird erst nach bestätigter Berechtigung angelegt. Falls das Senden der Passwort-E-Mail fehlschlägt, kannst du sie nachträglich erneut senden.</p>
    <div class="button-row"><button class="primary" id="createButton" type="submit" disabled>Mitarbeiter anlegen</button><button class="secondary" id="resetForm" type="reset">Formular leeren</button></div>
@@ -115,11 +116,12 @@ async function provisionEmployee(values){
   changes['users/'+uid]=profile;
   changes['roles/'+uid]=values.accountRole==='manager'?'manager':'mitarbeiter';
   if(values.isHr)changes['hrStaff/'+uid]=true;
+  if(values.isAcc)changes['accountingStaff/'+uid]=true;
   await D.update(D.ref(mainDb),changes);
   if(session!==generation||currentUser?.uid!==authAtStart.uid)throw new Error('Deine Sitzung hat sich geändert. Das Mitarbeiterkonto wurde angelegt, aber der Abschlussstatus konnte nicht geprüft werden.');
   let resetSent=true,resetError='';
   try{await A.sendPasswordResetEmail(secondaryAuth,email)}catch(error){resetSent=false;resetError=friendlyError(error)}
-  return{uid,email,fullName,resetSent,resetError,accountRole:values.accountRole,department:values.department,isHr:values.isHr};
+  return{uid,email,fullName,resetSent,resetError,accountRole:values.accountRole,department:values.department,isHr:values.isHr,isAcc:values.isAcc};
  }catch(error){
   if(createdUser){
    try{await A.deleteUser(createdUser)}catch{error.rollbackFailed=true}
@@ -128,12 +130,12 @@ async function provisionEmployee(values){
  }finally{try{await A.signOut(secondaryAuth)}catch{}try{await app.delete()}catch{}secondaryApps.delete(app)}
 }
 function validateForm(){
- const firstName=$('firstName').value.trim(),lastName=$('lastName').value.trim(),email=$('newEmployeeEmail').value.trim(),phone=$('phone').value.trim(),displayName=$('displayName').value.trim(),department=$('department').value.replace(/\s+/g,' ').trim(),accountRole=$('accountRole').value,isHr=$('isHr').checked;
+ const firstName=$('firstName').value.trim(),lastName=$('lastName').value.trim(),email=$('newEmployeeEmail').value.trim(),phone=$('phone').value.trim(),displayName=$('displayName').value.trim(),department=$('department').value.replace(/\s+/g,' ').trim(),accountRole=$('accountRole').value,isHr=$('isHr').checked,isAcc=$('isAcc').checked;
  if(!firstName||!lastName){showMessage('formStatus','Bitte Vorname und Nachname eingeben.',true);return null}
  if(!email||!$('newEmployeeEmail').checkValidity()){showMessage('formStatus','Bitte eine gültige E-Mail-Adresse eingeben.',true);return null}
  if(!department){showMessage('formStatus','Bitte eine Abteilung angeben. Sie bestimmt, welcher Genehmiger für diese Person zuständig ist.',true);return null}
  if(department.length>100){showMessage('formStatus','Der Abteilungsname ist zu lang (maximal 100 Zeichen).',true);return null}
- return{firstName,lastName,email,phone,displayName,department,accountRole,isHr};
+ return{firstName,lastName,email,phone,displayName,department,accountRole,isHr,isAcc};
 }
 $('createForm').addEventListener('submit',async event=>{
  event.preventDefault();clearMessage('formStatus');if(submitting)return;
@@ -143,7 +145,7 @@ $('createForm').addEventListener('submit',async event=>{
   const result=await provisionEmployee(values);
   createdEmail=result.email;$('createForm').hidden=true;$('createdCard').hidden=false;
   $('createdHeading').textContent='Mitarbeiterkonto angelegt';
-  $('createdDescription').textContent=result.fullName+' ('+result.email+') wurde in der Abteilung „'+result.department+'“ als '+(result.accountRole==='manager'?'Genehmiger (Manager)':'Mitarbeiter')+(result.isHr?' mit HR-Zugriff':'')+' angelegt. '+(result.resetSent?'Eine E-Mail zum Festlegen des Passworts wurde versendet.':'Das Konto ist angelegt, aber die Passwort-E-Mail konnte nicht versendet werden: '+result.resetError);
+  $('createdDescription').textContent=result.fullName+' ('+result.email+') wurde in der Abteilung „'+result.department+'“ als '+(result.accountRole==='manager'?'Genehmiger (Manager)':'Mitarbeiter')+(result.isHr?' mit HR-Zugriff':'')+(result.isAcc?' mit Buchhaltungs-Zugriff':'')+' angelegt. '+(result.resetSent?'Eine E-Mail zum Festlegen des Passworts wurde versendet.':'Das Konto ist angelegt, aber die Passwort-E-Mail konnte nicht versendet werden: '+result.resetError);
   $('resendResetEmail').hidden=result.resetSent;
   if(result.rollbackFailed){showMessage('formStatus','Das Anlegen des Kontos ist fehlgeschlagen und Firebase konnte das neue Authentifizierungskonto nicht automatisch entfernen. Bitte prüfe Firebase Authentication und die Realtime Database. '+friendlyError(new Error()),true);$('formStatus').hidden=false}
  }catch(error){

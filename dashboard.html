@@ -15,7 +15,7 @@
 <div id="app" class="hidden">
 <aside class="sidebar">
 <a class="brand" href="dashboard.html" aria-label="VE-Log Gastportal"><img src="../../assets/img/logo.png" alt="VE-Log Gastportal" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')"><span class="fallback hidden">VE-Log<small>GÄSTEPORTAL</small></span></a>
-<div class="navlabel">MEIN BEREICH</div><nav class="nav"><a class="active" href="#uebersicht"><span class="ni" aria-hidden="true">▦</span>Übersicht</a><a href="nachweise.html"><span class="ni" aria-hidden="true">▣</span>Meine Nachweise</a><a href="#profil"><span class="ni" aria-hidden="true">♙</span>Mein Profil</a><a href="einstellungen.html"><span class="ni" aria-hidden="true">⚙</span>Einstellungen</a></nav>
+<div class="navlabel">MEIN BEREICH</div><nav class="nav"><a class="active" href="#uebersicht"><span class="ni" aria-hidden="true">▦</span>Übersicht</a><a href="nachweise.html"><span class="ni" aria-hidden="true">▣</span>Meine Nachweise</a><a href="../personal/genehmigungen.html"><span class="ni" aria-hidden="true">✓</span>Meine Genehmigungen</a><a href="#profil"><span class="ni" aria-hidden="true">♙</span>Mein Profil</a><a href="einstellungen.html"><span class="ni" aria-hidden="true">⚙</span>Einstellungen</a></nav>
 <div class="sidefoot">Deine Formulare und Nachweise.<br>Einfach an einem Ort.</div>
 </aside>
 <main class="main">
@@ -139,4 +139,5 @@ class VeLogGuestWidget extends HTMLElement {
 }
 customElements.define('ve-log-widget', VeLogGuestWidget);
 </script>
+<script type="module" src="../../assets/js/approval-badge.js"></script>
 </body></html>

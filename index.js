@@ -38,6 +38,15 @@ const FALLBACK_APPROVER_EMAILS = defineString("FALLBACK_APPROVER_EMAILS", {
   description: "Optional: Komma-getrennte Adressen, falls kein Team-Manager gefunden wird",
 });
 
+const HR_NOTIFY_EMAILS = defineString("HR_NOTIFY_EMAILS", {
+  default: "",
+  description: "Optional: Komma-getrennte Adressen der Personalabteilung (z. B. hr@ve-log.de), erhalten jede genehmigte Entscheidung",
+});
+const ACCOUNTING_NOTIFY_EMAILS = defineString("ACCOUNTING_NOTIFY_EMAILS", {
+  default: "",
+  description: "Optional: Komma-getrennte Adressen der Buchhaltung (z. B. buchhaltung@ve-log.de), erhalten jede genehmigte Entscheidung",
+});
+
 const OPTS = { region: "europe-west1", instance: "ve-log-default-rtdb", secrets: [SMTP_PASS] };
 const BRAND = "#8e2f2b";
 const FORMULAR_NAMEN = {
@@ -105,10 +114,12 @@ function transport() {
   });
 }
 
-async function sendMail(to, subject, html) {
+async function sendMail(to, subject, html, attachments) {
   const list = Array.isArray(to) ? to : [to];
   if (!list.length) return;
-  await transport().sendMail({ from: MAIL_FROM.value(), to: list.join(", "), subject, html });
+  const mail = { from: MAIL_FROM.value(), to: list.join(", "), subject, html };
+  if (attachments && attachments.length) mail.attachments = attachments;
+  await transport().sendMail(mail);
 }
 
 async function emailOf(uid) {
@@ -298,4 +309,59 @@ exports.rebuildApprovers = onCall({ region: OPTS.region }, async (request) => {
   }
   await db.ref("approvers").set(Object.keys(list).length ? list : null);
   return { count: Object.keys(list).length };
+});
+
+// ---- 5) Genehmigt -> HR und Buchhaltung ----
+// Empfänger: Konten unter hrStaff/ und accountingStaff/ (Haken beim Konto anlegen bzw. HR-Übersicht)
+// plus optionale Sammel-Postfächer (HR_NOTIFY_EMAILS, ACCOUNTING_NOTIFY_EMAILS).
+// Bei Formularen wird das PDF angehängt (bis ca. 7 MB).
+exports.antragGenehmigtInfo = onValueUpdated({ ...OPTS, ref: "/approvals/{id}" }, async (event) => {
+  const before = event.data.before.val();
+  const a = event.data.after.val();
+  const id = event.params.id;
+  if (!before || !a || before.status === "approved" || a.status !== "approved") return;
+  const mailRef = event.data.after.ref.child("mail");
+  try {
+    const db = admin.database();
+    const emails = new Set();
+    const addList = (txt) => String(txt || "").split(",").map((x) => x.trim()).filter(Boolean).forEach((x) => emails.add(x));
+    addList(HR_NOTIFY_EMAILS.value());
+    addList(ACCOUNTING_NOTIFY_EMAILS.value());
+    for (const node of ["hrStaff", "accountingStaff"]) {
+      const uids = Object.keys((await db.ref(node).get()).val() || {});
+      for (const uid of uids) { const e = await emailOf(uid); if (e) emails.add(e); }
+    }
+    if (!emails.size) {
+      await mailRef.update({ infoError: "Keine HR-/Buchhaltungs-Empfänger hinterlegt", infoAt: admin.database.ServerValue.TIMESTAMP });
+      return;
+    }
+    const dec = a.decision || {};
+    const rows = describe(a);
+    rows.splice(1, 0, ["Mitarbeiter", a.person || a.createdByEmail || ""]);
+    if (a.teamId) rows.push(["Abteilung", a.teamId]);
+    rows.push(["Genehmigt von", dec.byName || ""]);
+    if (dec.reason) rows.push(["Anmerkung", dec.reason]);
+
+    const attachments = [];
+    if (a.type === "Formular" && a.refPath && /^nachweise\/[^/]+\/[^/]+$/.test(a.refPath)) {
+      const pdf = (await db.ref(a.refPath + "/pdf").get()).val();
+      if (pdf && pdf.base64 && Number(pdf.sizeBytes || 0) < 7 * 1024 * 1024) {
+        attachments.push({ filename: pdf.filename || "formular.pdf", content: pdf.base64, encoding: "base64", contentType: "application/pdf" });
+      }
+    }
+    const html = layout(
+      "Genehmigt: " + (a.title || a.type || "Antrag"),
+      `<strong>${esc(dec.byName || "Der Genehmiger")}</strong> hat einen ${a.type === "Formular" ? "Formular-Antrag" : "Antrag"} von <strong>${esc(a.person || "einem Mitarbeiter")}</strong> genehmigt.` +
+        (attachments.length ? " Das Formular ist als PDF angehängt." : ""),
+      rows,
+      "In der Übersicht ansehen",
+      `${baseUrl()}/pages/personal/hr-uebersicht.html`,
+      "Diese Nachricht wurde automatisch vom VE-Log Mitarbeiterportal an HR und Buchhaltung gesendet."
+    );
+    await sendMail([...emails], `[VE-Log] Genehmigt: ${a.title || a.type || ""} (${a.person || "Mitarbeiter"})`.trim(), html, attachments);
+    await mailRef.update({ infoSentAt: admin.database.ServerValue.TIMESTAMP, infoRecipients: emails.size, infoPdf: attachments.length > 0 });
+  } catch (e) {
+    logger.error("Mail an HR/Buchhaltung fehlgeschlagen", e);
+    await mailRef.update({ infoError: String(e.message || e).slice(0, 300), infoAt: admin.database.ServerValue.TIMESTAMP });
+  }
 });
