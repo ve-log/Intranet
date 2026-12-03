@@ -54,7 +54,7 @@
   <div>
     <div class="eyebrow">VE-Log · Administration</div>
     <h1>Benutzerverwaltung</h1>
-    <p class="muted">Profile, Teamzuordnungen und Benutzerrollen verwalten.</p>
+    <p class="muted">Profile, Gruppen (Abteilungen) und Benutzerrollen verwalten.</p>
   </div>
   <div class="identity-panel">
     <div class="avatar">VE</div>
@@ -69,13 +69,34 @@
 <p id="loginAction" hidden style="margin-bottom:24px"><a href="../../index.html" class="quiet-button">Zur Anmeldung →</a></p>
 
 <section id="controls" hidden aria-labelledby="listTitle">
+
+  <!-- Gruppen / Abteilungen (nur Superadmin) -->
+  <div id="groupsBox" class="groups-box" hidden>
+    <div class="section-head">
+      <h2 id="groupsTitle">Gruppen <span id="groupCount" class="section-count"></span></h2>
+      <p class="muted" style="font-size:13px;margin-top:4px">Teile Mitarbeiter in Gruppen bzw. Abteilungen ein, z. B. Disposition, Bauleitung oder Kaufmännische Verwaltung. Jeder Benutzer gehört zu höchstens einer Gruppe.</p>
+    </div>
+    <div id="groupStatus" class="status-panel" role="status" hidden></div>
+    <form id="groupForm" class="group-form">
+      <label for="newGroupName" class="sr-only">Name der neuen Gruppe</label>
+      <input id="newGroupName" type="text" maxlength="60" placeholder="Neue Gruppe, z. B. Werkstatt &amp; Lager" autocomplete="off">
+      <button type="submit" class="quiet-button primary">Gruppe anlegen</button>
+      <button id="seedGroups" type="button" class="quiet-button" title="Legt die Abteilungen der Kontaktseite auf ve-log.de an (bereits vorhandene werden übersprungen)">Abteilungen von ve-log.de übernehmen</button>
+    </form>
+    <ul id="groupList" class="group-list"></ul>
+  </div>
+
   <div class="section-head">
     <h2 id="listTitle">Gespeicherte Benutzerprofile <span id="userCount" class="section-count"></span></h2>
   </div>
   <div class="people-toolbar">
     <div class="search">
       <label for="userSearch" style="margin:0">Suche</label>
-      <input id="userSearch" type="search" placeholder="Name, E-Mail, Team oder Konto-ID">
+      <input id="userSearch" type="search" placeholder="Name, E-Mail, Gruppe, Team oder Konto-ID">
+    </div>
+    <div>
+      <label for="groupFilter">Gruppe filtern</label>
+      <select id="groupFilter" class="role-filter"></select>
     </div>
     <div>
       <label for="roleFilter">Rolle filtern</label>
@@ -91,14 +112,24 @@
     </div>
   </div>
 
+  <div id="bulkBar" class="bulk-bar" hidden>
+    <strong id="bulkCount">0 ausgewählt</strong>
+    <label for="bulkGroup" class="sr-only">Zielgruppe</label>
+    <select id="bulkGroup" class="role-filter"></select>
+    <button id="bulkApply" type="button" class="quiet-button primary">Zuweisen</button>
+    <button id="bulkClear" type="button" class="quiet-button">Auswahl aufheben</button>
+  </div>
+
   <div id="tableWrap" class="table-wrap" hidden>
     <table>
       <caption style="text-align:left;padding:12px 18px">Benutzerprofile in der Realtime Database</caption>
       <thead>
         <tr>
+          <th scope="col" id="selectHead" class="select-col" hidden><input id="selectAll" type="checkbox" aria-label="Alle auf dieser Seite auswählen"></th>
           <th scope="col">Name</th>
           <th scope="col">E-Mail im Profil</th>
           <th scope="col">Rolle</th>
+          <th scope="col">Gruppe</th>
           <th scope="col">Team</th>
           <th scope="col">Aktion</th>
         </tr>
@@ -144,6 +175,7 @@
         <div><label for="edit_handy">Telefon</label><input id="edit_handy" type="tel" maxlength="200"></div>
         <div><label for="edit_teamId">Team-ID</label><input id="edit_teamId" type="text" maxlength="100"></div>
         <div><label for="edit_abteilung">Abteilung</label><input id="edit_abteilung" type="text" maxlength="200"></div>
+        <div><label for="edit_gruppe">Gruppe</label><select id="edit_gruppe"></select></div>
         <div><label for="edit_personalnummer">Personalnummer</label><input id="edit_personalnummer" type="text" maxlength="200"></div>
         <div>
           <label for="edit_aktiv">Beschäftigungsstatus</label>
@@ -197,6 +229,209 @@ let auth, db, D, currentUser = null, ownRole = null;
 let profiles = {}, userRoles = new Map(), roleSubscriptions = new Map();
 let stopOwnRole = null, stopProfiles = null, generation = 0;
 let loaded = false, page = 0, editingUid = null, saving = false;
+
+/* Gruppen / Abteilungen: groups/<Gruppen-ID> = { name }, Zuordnung je Benutzer: users/<uid>/gruppeId */
+let groups = {}, stopGroups = null, groupsLoaded = false;
+const selected = new Set();
+
+/* Abteilungen laut Kontaktseite von ve-log.de */
+const suggestedGroups = [
+  'Geschäftsführung & Prokura', 'Disposition', 'Bauleitung', 'Vertrieb Schüttgut',
+  'Entsorgung', 'Werkstatt & Lager', 'Kaufmännische Verwaltung', 'IT'
+];
+
+const groupName = id => groups[id]?.name || '';
+const groupIds = () => Object.keys(groups).sort((a, b) => groupName(a).localeCompare(groupName(b), 'de'));
+const memberIds = gid => Object.keys(profiles).filter(uid => clean(profiles[uid].gruppeId) === gid);
+
+function groupText(uid) {
+  const id = clean(profiles[uid]?.gruppeId);
+  if (!id) return 'Keine Gruppe';
+  return groupName(id) || (groupsLoaded ? '(gelöschte Gruppe)' : 'Wird geladen …');
+}
+
+function gstatus(message, error = false) {
+  $('groupStatus').textContent = message;
+  $('groupStatus').classList.toggle('error', error);
+  $('groupStatus').hidden = !message;
+}
+
+function fillSelect(select, firstOptions, current) {
+  select.replaceChildren();
+  for (const [value, label] of firstOptions) select.append(new Option(label, value));
+  for (const id of groupIds()) select.append(new Option(groupName(id), id));
+  select.value = [...select.options].some(o => o.value === current) ? current : select.options[0].value;
+}
+
+function refreshGroupSelects() {
+  fillSelect($('groupFilter'), [['', 'Alle Gruppen'], ['__none', 'Ohne Gruppe']], $('groupFilter').value);
+  fillSelect($('bulkGroup'), [['', 'Gruppe wählen …'], ['__remove', '– Aus Gruppe entfernen –']], $('bulkGroup').value);
+  const keep = $('edit_gruppe').value;
+  fillSelect($('edit_gruppe'), [['', 'Keine Gruppe']], keep);
+}
+
+/* Schreibzugriffe auf Gruppen: nur Superadmin, Rolle wird vorher frisch gelesen. */
+async function writeAsSuperadmin(updates, okMessage) {
+  if (!isSuperadmin() || !currentUser || saving) {
+    gstatus('Nur Superadmins dürfen Gruppen verwalten.', true);
+    return false;
+  }
+  const session = generation;
+  saving = true;
+  render();
+  gstatus('Wird gespeichert …');
+  try {
+    const roleSnap = await D.get(D.ref(db, `roles/${currentUser.uid}`));
+    if (session !== generation) return false;
+    if (roleSnap.val() !== 'superadmin') {
+      gstatus('Verweigert: Dein Superadmin-Zugriff ist nicht mehr gültig.', true);
+      return false;
+    }
+    await D.update(D.ref(db), updates);
+    if (session === generation) gstatus(okMessage);
+    return true;
+  } catch (error) {
+    console.error('Gruppen speichern:', error);
+    if (session === generation) {
+      gstatus(
+        String(error?.code || '').toLowerCase().includes('permission')
+          ? 'Firebase hat das Speichern verweigert. Wurden die neuen Realtime-Database-Regeln (groups, gruppeId) veröffentlicht?'
+          : 'Die Änderung konnte nicht gespeichert werden. Prüfe die Verbindung und versuche es erneut.',
+        true
+      );
+    }
+    return false;
+  } finally {
+    saving = false;
+    if (session === generation) render();
+  }
+}
+
+function newGroupKey() {
+  return D.push(D.ref(db, 'groups')).key;
+}
+
+function nameTaken(name, exceptId = null) {
+  const wanted = name.toLocaleLowerCase('de-DE');
+  return groupIds().some(id => id !== exceptId && groupName(id).toLocaleLowerCase('de-DE') === wanted);
+}
+
+async function addGroup(event) {
+  event.preventDefault();
+  const name = $('newGroupName').value.trim();
+  if (!name) { gstatus('Bitte gib einen Gruppennamen ein.', true); return; }
+  if (name.length > 60) { gstatus('Der Gruppenname darf maximal 60 Zeichen haben.', true); return; }
+  if (nameTaken(name)) { gstatus('Eine Gruppe mit diesem Namen gibt es bereits.', true); return; }
+  if (await writeAsSuperadmin({ [`groups/${newGroupKey()}`]: { name } }, `Gruppe „${name}“ wurde angelegt.`)) {
+    $('newGroupName').value = '';
+  }
+}
+
+async function seedGroups() {
+  const missing = suggestedGroups.filter(name => !nameTaken(name));
+  if (!missing.length) { gstatus('Alle Abteilungen von ve-log.de sind bereits als Gruppen vorhanden.'); return; }
+  const updates = {};
+  for (const name of missing) updates[`groups/${newGroupKey()}`] = { name };
+  await writeAsSuperadmin(updates, `${missing.length} Gruppe(n) angelegt: ${missing.join(', ')}.`);
+}
+
+async function renameGroup(id) {
+  const old = groupName(id);
+  const input = window.prompt('Neuer Name der Gruppe:', old);
+  if (input === null) return;
+  const name = input.trim();
+  if (!name || name === old) return;
+  if (name.length > 60) { gstatus('Der Gruppenname darf maximal 60 Zeichen haben.', true); return; }
+  if (nameTaken(name, id)) { gstatus('Eine Gruppe mit diesem Namen gibt es bereits.', true); return; }
+  await writeAsSuperadmin({ [`groups/${id}/name`]: name }, `Gruppe „${old}“ heißt jetzt „${name}“.`);
+}
+
+async function deleteGroup(id) {
+  const name = groupName(id);
+  const members = memberIds(id);
+  const ok = window.confirm(
+    `Gruppe „${name}“ löschen?\n\n` +
+    (members.length
+      ? `${members.length} Benutzer sind dieser Gruppe zugeordnet und stehen danach ohne Gruppe da. Die Benutzer selbst werden nicht gelöscht.`
+      : 'Der Gruppe sind keine Benutzer zugeordnet.')
+  );
+  if (!ok) return;
+  const updates = { [`groups/${id}`]: null };
+  for (const uid of members) updates[`users/${uid}/gruppeId`] = null;
+  await writeAsSuperadmin(updates, `Gruppe „${name}“ wurde gelöscht.`);
+}
+
+async function bulkAssign() {
+  const target = $('bulkGroup').value;
+  if (!selected.size) { gstatus('Bitte wähle zuerst Benutzer in der Tabelle aus.', true); return; }
+  if (!target) { gstatus('Bitte wähle eine Zielgruppe.', true); return; }
+  if (target !== '__remove' && !groups[target]) { gstatus('Diese Gruppe existiert nicht mehr.', true); return; }
+  const uids = [...selected].filter(uid => Object.hasOwn(profiles, uid));
+  const updates = {};
+  for (const uid of uids) updates[`users/${uid}/gruppeId`] = target === '__remove' ? null : target;
+  const ok = await writeAsSuperadmin(
+    updates,
+    target === '__remove'
+      ? `${uids.length} Benutzer wurden aus ihrer Gruppe entfernt.`
+      : `${uids.length} Benutzer wurden der Gruppe „${groupName(target)}“ zugeordnet.`
+  );
+  if (ok) { selected.clear(); $('bulkGroup').value = ''; render(); }
+}
+
+function renderGroups() {
+  const ids = groupIds();
+  $('groupCount').textContent = groupsLoaded ? ids.length + (ids.length === 1 ? ' Gruppe' : ' Gruppen') : '';
+  $('groupList').replaceChildren();
+
+  for (const id of ids) {
+    const li = document.createElement('li');
+    li.className = 'group-item';
+
+    const label = document.createElement('span');
+    label.className = 'group-name';
+    label.textContent = groupName(id);
+
+    const count = document.createElement('span');
+    count.className = 'group-members';
+    const n = memberIds(id).length;
+    count.textContent = n + (n === 1 ? ' Mitglied' : ' Mitglieder');
+
+    const show = document.createElement('button');
+    show.type = 'button';
+    show.className = 'quiet-button';
+    show.textContent = 'Anzeigen';
+    show.addEventListener('click', () => {
+      $('groupFilter').value = id;
+      page = 0;
+      render();
+      $('userSearch').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    const rename = document.createElement('button');
+    rename.type = 'button';
+    rename.className = 'quiet-button';
+    rename.textContent = 'Umbenennen';
+    rename.disabled = saving;
+    rename.addEventListener('click', () => renameGroup(id));
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'quiet-button';
+    del.textContent = 'Löschen';
+    del.disabled = saving;
+    del.addEventListener('click', () => deleteGroup(id));
+
+    li.append(label, count, show, rename, del);
+    $('groupList').append(li);
+  }
+
+  if (groupsLoaded && !ids.length) {
+    const li = document.createElement('li');
+    li.className = 'group-empty';
+    li.textContent = 'Noch keine Gruppen. Lege eine Gruppe an oder übernimm die Abteilungen von ve-log.de.';
+    $('groupList').append(li);
+  }
+}
 
 /* Genehmiger je Formularvorlage: formApprovers/<Vorlage>/<uid> (siehe auch genehmiger-vorlagen.html) */
 const formTypes = {
@@ -345,6 +580,14 @@ function stopList() {
   loaded = false;
   page = 0;
 
+  if (stopGroups) stopGroups();
+  stopGroups = null;
+  groups = {};
+  groupsLoaded = false;
+  selected.clear();
+  renderGroups();
+  refreshGroupSelects();
+
   closeEditor();
   render();
 }
@@ -400,6 +643,8 @@ function roleText(uid) {
 function render() {
   const query = $('userSearch').value.trim().toLocaleLowerCase('de-DE');
   const selectedRole = $('roleFilter').value;
+  const selectedGroup = $('groupFilter').value;
+  const superadmin = isSuperadmin();
 
   const ids = canManage()
     ? Object.keys(profiles).filter(uid => {
@@ -412,15 +657,20 @@ function render() {
             ? roleInfo?.state === 'missing'
             : role === selectedRole);
 
+        const gid = clean(p.gruppeId);
+        const matchesGroup = !selectedGroup ||
+          (selectedGroup === '__none' ? !gid : gid === selectedGroup);
+
         const searchable = [
           nameOf(uid),
           p.email,
           p.teamId,
           p.personalnummer,
+          groupText(uid),
           uid
         ].map(clean).join(' ').toLocaleLowerCase('de-DE');
 
-        return matchesRole && searchable.includes(query);
+        return matchesRole && matchesGroup && searchable.includes(query);
       }).sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'de'))
     : [];
 
@@ -436,14 +686,47 @@ function render() {
 
   $('userRows').replaceChildren();
 
-  for (const uid of ids.slice(page * pageSize, (page + 1) * pageSize)) {
+  for (const uid of [...selected]) if (!Object.hasOwn(profiles, uid)) selected.delete(uid);
+  const pageIds = ids.slice(page * pageSize, (page + 1) * pageSize);
+
+  $('selectHead').hidden = !superadmin;
+  $('selectAll').checked = pageIds.length > 0 && pageIds.every(uid => selected.has(uid));
+  $('selectAll').disabled = saving;
+  $('bulkBar').hidden = !superadmin || !loaded;
+  $('bulkCount').textContent = selected.size + ' ausgewählt';
+  $('bulkApply').disabled = saving || !selected.size;
+  $('bulkClear').disabled = saving || !selected.size;
+  $('groupsBox').hidden = !superadmin;
+  $('seedGroups').disabled = saving;
+  $('groupForm').querySelector('button[type="submit"]').disabled = saving;
+  renderGroups();
+
+  for (const uid of pageIds) {
     const p = profiles[uid];
     const row = document.createElement('tr');
+    row.dataset.uid = uid;
+
+    if (superadmin) {
+      const selectCell = document.createElement('td');
+      selectCell.className = 'select-col';
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = selected.has(uid);
+      box.disabled = saving;
+      box.setAttribute('aria-label', `Auswählen: ${nameOf(uid)}`);
+      box.addEventListener('change', () => {
+        if (box.checked) selected.add(uid); else selected.delete(uid);
+        render();
+      });
+      selectCell.append(box);
+      row.append(selectCell);
+    }
 
     for (const content of [
       nameOf(uid),
       clean(p.email) || 'Nicht hinterlegt',
       roleText(uid),
+      groupText(uid),
       clean(p.teamId) || 'Nicht zugeordnet'
     ]) {
       const cell = document.createElement('td');
@@ -509,6 +792,16 @@ function openEditor(uid) {
   ]) {
     $('edit_' + key).value = clean(p[key]);
   }
+
+  const gid = clean(p.gruppeId);
+  fillSelect($('edit_gruppe'), [['', 'Keine Gruppe']], '');
+  if (gid && !groups[gid]) {
+    // Gruppe existiert nicht mehr: als eigene Option anzeigen, damit nichts stillschweigend überschrieben wird
+    $('edit_gruppe').append(new Option('(gelöschte Gruppe)', gid));
+  }
+  $('edit_gruppe').value = gid;
+  $('edit_gruppe').disabled = !isSuperadmin() || !groupsLoaded;
+  $('edit_gruppe').title = isSuperadmin() ? '' : 'Nur ein Superadmin darf Gruppen zuordnen.';
 
   $('edit_aktiv').value = p.aktiv === true
     ? 'true'
@@ -726,6 +1019,19 @@ async function saveProfile(event) {
     updates[`users/${uid}/${key}`] = value;
   }
 
+  // Gruppe: nur Superadmin; nur schreiben, wenn sie sich geändert hat (gelöschte Gruppen bleiben sonst unangetastet).
+  const oldGroup = clean(profiles[uid].gruppeId);
+  const newGroup = $('edit_gruppe').value;
+  const changeGroup = isSuperadmin() && !$('edit_gruppe').disabled && newGroup !== oldGroup;
+
+  if (changeGroup) {
+    if (newGroup && !groups[newGroup]) {
+      editStatus('Die gewählte Gruppe existiert nicht mehr.', true);
+      return;
+    }
+    updates[`users/${uid}/gruppeId`] = newGroup || null;
+  }
+
   if (changeRole) {
     updates[`roles/${uid}`] = desiredRole;
   }
@@ -797,6 +1103,31 @@ function applyAccess(session) {
   }
 
   status('Benutzerprofile werden geladen …');
+
+  stopGroups = D.onValue(
+    D.ref(db, 'groups'),
+    snapshot => {
+      if (session !== generation || !canManage()) return;
+
+      const next = {};
+      snapshot.forEach(child => {
+        const value = child.val();
+        if (value && typeof value.name === 'string') next[child.key] = { name: value.name.trim() };
+      });
+
+      groups = next;
+      groupsLoaded = true;
+      refreshGroupSelects();
+      render();
+    },
+    () => {
+      if (session !== generation) return;
+      groups = {};
+      groupsLoaded = false;
+      gstatus('Gruppen konnten nicht geladen werden. Wurden die neuen Realtime-Database-Regeln (groups) veröffentlicht?', true);
+      render();
+    }
+  );
 
   stopProfiles = D.onValue(
     D.ref(db, 'users'),
@@ -942,6 +1273,26 @@ $('nextPage').addEventListener('click', () => {
 });
 
 $('edit_role').addEventListener('change', updateApproverBox);
+
+$('groupFilter').addEventListener('change', () => {
+  page = 0;
+  render();
+});
+
+$('groupForm').addEventListener('submit', addGroup);
+$('seedGroups').addEventListener('click', seedGroups);
+$('bulkApply').addEventListener('click', bulkAssign);
+$('bulkClear').addEventListener('click', () => {
+  selected.clear();
+  render();
+});
+$('selectAll').addEventListener('change', () => {
+  // Alle Zeilen der aktuell angezeigten Seite (nach Suche/Filter)
+  for (const row of $('userRows').querySelectorAll('tr[data-uid]')) {
+    if ($('selectAll').checked) selected.add(row.dataset.uid); else selected.delete(row.dataset.uid);
+  }
+  render();
+});
 
 $('closeEditor').addEventListener('click', closeEditor);
 
