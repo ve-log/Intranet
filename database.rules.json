@@ -16,28 +16,12 @@
       ".read": "auth != null && (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin' || (root.child('roles').child(auth.uid).val() == 'manager' && root.child('users').child(auth.uid).child('teamId').isString() && root.child('users').child(auth.uid).child('teamId').val() != '' && query.orderByChild == 'teamId' && query.equalTo == root.child('users').child(auth.uid).child('teamId').val()))",
       "$uid": {
         ".read": "auth != null && (auth.uid == $uid || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin' || (root.child('roles').child(auth.uid).val() == 'manager' && root.child('users').child(auth.uid).child('teamId').isString() && root.child('users').child(auth.uid).child('teamId').val() != '' && data.child('teamId').val() == root.child('users').child(auth.uid).child('teamId').val()))",
-        ".write": "auth != null && (root.child('roles').child(auth.uid).val() == 'superadmin' || ((root.child('roles').child(auth.uid).val() == 'admin' || (auth.uid == $uid && newData.exists() && ((!data.exists() && !newData.child('teamId').exists()) || (data.exists() && newData.child('teamId').val() == data.child('teamId').val())))) && (!newData.exists() || newData.child('gruppeId').val() == data.child('gruppeId').val())))",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin' || (auth.uid == $uid && newData.exists() && ((!data.exists() && !newData.child('teamId').exists()) || (data.exists() && newData.child('teamId').val() == data.child('teamId').val()))))",
         "teamId": {
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
         },
         "rolle": {
           ".validate": "newData.val() == root.child('roles').child($uid).val()"
-        },
-        "gruppeId": {
-          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100 && root.child('groups').child(newData.val()).exists()"
-        }
-      }
-    },
-    "groups": {
-      ".read": "auth != null && (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
-      "$gid": {
-        ".write": "auth != null && (root.child('roles').child(auth.uid).val() == 'superadmin')",
-        ".validate": "newData.hasChild('name')",
-        "name": {
-          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
-        },
-        "$other": {
-          ".validate": false
         }
       }
     },
