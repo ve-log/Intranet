@@ -3,7 +3,6 @@
 <head>
 <link rel="icon" type="image/png" href="../../assets/img/favicon.png">
 <script src="../../assets/js/firebase-config.js"></script>
-<script src="../../assets/js/access.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baustellen · VE-Log</title>
@@ -98,7 +97,7 @@
 </svg>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <aside class="sidebar" aria-label="Hauptnavigation">
-<a class="brand" href="../mitarbeiter/dashboard.html" aria-label="VE-Log Dashboard">
+<a class="brand" href="dashboard.html" aria-label="VE-Log Dashboard">
 <img class="brand-image" id="brandLogo" src="../../assets/img/logo.png" alt="VE-Log">
 <div>
 <span class="wordmark" id="brandFallback" hidden>VE-Log</span>
@@ -107,33 +106,24 @@
 </a>
 <div class="nav-label">ARBEITSPLATZ</div>
 <nav class="nav">
-<a href="../mitarbeiter/dashboard.html">
+<a href="dashboard.html">
 <svg class="icon" aria-hidden="true">
 <use href="#grid"/>
 </svg>Dashboard</a>
-<a href="../personal/personalmanagement.html">
-<svg class="icon" aria-hidden="true">
-<use href="#users"/>
-</svg>Mitarbeiter</a>
 <a href="formular.html">
 <svg class="icon" aria-hidden="true">
 <use href="#file"/>
 </svg>Formulare</a>
-<a href="../mitarbeiter/urlaub.html">
-<svg class="icon" aria-hidden="true">
-<use href="#calendar"/>
-</svg>Urlaub</a>
-<a href="../mitarbeiter/einstellungen.html">
+<a href="einstellungen.html">
 <svg class="icon" aria-hidden="true">
 <use href="#settings"/>
 </svg>Einstellungen</a>
-<a href="../mitarbeiter/kommunikation.html"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg>Kommunikation</a><a class="active" href="baustelle.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#building"/></svg>Baustellen</a></nav>
 <div class="side-bottom">
 <div class="side-note">Alles für deinen Arbeitsalltag.<br>Einfach an einem Ort.</div>
 </div>
 </aside>
 
-<div class="shell"><header class="topbar"><div class="breadcrumb"><a href="../mitarbeiter/dashboard.html">Arbeitsplatz</a> / <strong>Baustellen</strong></div><a href="../mitarbeiter/dashboard.html" class="quiet-button">← Dashboard</a></header><main id="main">
+<div class="shell"><header class="topbar"><div class="breadcrumb"><a href="dashboard.html">Arbeitsplatz</a> / <strong>Baustellen</strong></div><a href="dashboard.html" class="quiet-button">← Dashboard</a></header><main id="main">
 <section class="settings-intro"><div><div class="eyebrow">Projekte · Planung · Überblick</div><h1>Baustellen</h1><p class="muted">Baustellen organisieren und die Nachkalkulation direkt öffnen.</p></div><div class="identity-panel"><div class="avatar">VE</div><div class="identity-copy"><strong id="accountName">Anmeldung wird geprüft …</strong><span id="accountRole">Rolle wird geladen</span><span id="connectionLabel">Verbindung wird hergestellt …</span></div></div></section>
 <div class="status-panel" id="pageStatus" role="status">Deine Anmeldung und Rolle werden geprüft …</div><p id="loginAction" hidden style="margin-bottom:24px"><a class="quiet-button" href="../../index.html">Zur Anmeldung →</a></p>
 <div class="action-bar"><button class="primary-link" type="button" id="newSite" hidden>+ Baustelle anlegen</button><a class="quiet-button" href="../betrieb/baustellennachkalkulation.html">Nachkalkulation öffnen →</a></div>
