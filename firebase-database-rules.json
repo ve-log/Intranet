@@ -50,9 +50,9 @@
     },
     "nachweise": {
       "$uid": {
-        ".read": "auth != null && root.child('roles').child(auth.uid).val() != 'gast' && (auth.uid == $uid || (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') || (root.child('roles').child(auth.uid).val() == 'manager' && root.child('users').child(auth.uid).child('teamId').isString() && root.child('users').child(auth.uid).child('teamId').val() != '' && root.child('users').child($uid).child('teamId').val() == root.child('users').child(auth.uid).child('teamId').val()))",
+        ".read": "auth != null && (auth.uid == $uid || root.child('roles').child(auth.uid).val() != 'gast' && (root.child('hrStaff').child(auth.uid).val() == true || root.child('accountingStaff').child(auth.uid).val() == true || (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') || (root.child('roles').child(auth.uid).val() == 'manager' && root.child('users').child(auth.uid).child('teamId').isString() && root.child('users').child(auth.uid).child('teamId').val() != '' && root.child('users').child($uid).child('teamId').val() == root.child('users').child(auth.uid).child('teamId').val())))",
         "$nachweisId": {
-          ".write": "auth != null && ((auth.uid == $uid && root.child('roles').child(auth.uid).val() != 'gast' && ((!data.exists() && newData.exists()) || (data.exists() && data.child('status').val() == 'entwurf' && newData.exists()))) || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
+          ".write": "auth != null && ((auth.uid == $uid && ((!data.exists() && newData.exists()) || (data.exists() && data.child('status').val() == 'entwurf' && newData.exists()))) || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
           ".validate": "newData.hasChildren(['uid', 'ownerUid', 'typ', 'titel', 'datum', 'status', 'daten', 'createdAt', 'updatedAt'])",
           "ownerUid": {
             ".validate": "newData.isString() && newData.val() == $uid"
@@ -144,7 +144,7 @@
         ".indexOn": [
           "employeeUid"
         ],
-        ".read": "auth != null && ((root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') || ((root.child('roles').child(auth.uid).val() == 'mitarbeiter' || root.child('roles').child(auth.uid).val() == 'manager') && query.orderByChild == 'employeeUid' && query.equalTo == auth.uid))",
+        ".read": "auth != null && ((root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin' || root.child('hrStaff').child(auth.uid).val() == true) || ((root.child('roles').child(auth.uid).val() == 'mitarbeiter' || root.child('roles').child(auth.uid).val() == 'manager') && query.orderByChild == 'employeeUid' && query.equalTo == auth.uid))",
         "$reportId": {
           ".write": "auth != null && ((root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') || (!data.exists() && newData.exists() && (root.child('roles').child(auth.uid).val() == 'mitarbeiter' || root.child('roles').child(auth.uid).val() == 'manager') && newData.child('employeeUid').val() == auth.uid && newData.child('createdBy').val() == auth.uid && newData.child('status').val() == 'Gemeldet'))",
           ".validate": "newData.hasChildren(['employeeUid', 'title', 'startDate', 'status', 'createdBy', 'createdAt'])",
@@ -203,10 +203,10 @@
         "status",
         "assigneeUid"
       ],
-      ".read": "auth != null && ((root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') || (root.child('roles').child(auth.uid).val() == 'manager' && root.child('users').child(auth.uid).child('teamId').isString() && root.child('users').child(auth.uid).child('teamId').val() != '' && query.orderByChild == 'teamId' && query.equalTo == root.child('users').child(auth.uid).child('teamId').val()) || ((root.child('roles').child(auth.uid).val() == 'mitarbeiter' || root.child('roles').child(auth.uid).val() == 'manager' || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') && query.orderByChild == 'createdBy' && query.equalTo == auth.uid) || (root.child('roles').child(auth.uid).val() == 'manager' && query.orderByChild == 'assigneeUid' && query.equalTo == auth.uid))",
+      ".read": "auth != null && ((root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin' || root.child('hrStaff').child(auth.uid).val() == true || root.child('accountingStaff').child(auth.uid).val() == true) || (root.child('roles').child(auth.uid).val() == 'manager' && root.child('users').child(auth.uid).child('teamId').isString() && root.child('users').child(auth.uid).child('teamId').val() != '' && query.orderByChild == 'teamId' && query.equalTo == root.child('users').child(auth.uid).child('teamId').val()) || ((root.child('roles').child(auth.uid).val() == 'gast' || root.child('roles').child(auth.uid).val() == 'mitarbeiter' || root.child('roles').child(auth.uid).val() == 'manager' || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') && query.orderByChild == 'createdBy' && query.equalTo == auth.uid) || (root.child('roles').child(auth.uid).val() == 'manager' && query.orderByChild == 'assigneeUid' && query.equalTo == auth.uid))",
       "$id": {
-        ".read": "auth != null && ((root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') || data.child('createdBy').val() == auth.uid || (root.child('roles').child(auth.uid).val() == 'manager' && root.child('users').child(auth.uid).child('teamId').isString() && root.child('users').child(auth.uid).child('teamId').val() != '' && data.child('teamId').val() == root.child('users').child(auth.uid).child('teamId').val()) || data.child('assigneeUid').val() == auth.uid)",
-        ".write": "auth != null && ((!data.exists() && newData.exists() && (root.child('roles').child(auth.uid).val() == 'mitarbeiter' || root.child('roles').child(auth.uid).val() == 'manager' || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') && newData.child('createdBy').val() == auth.uid && newData.child('status').val() == 'open' && !newData.child('decision').exists() && (!newData.child('assigneeUid').exists() || root.child('approvers').child(newData.child('assigneeUid').val()).exists()) && ((!root.child('users').child(auth.uid).child('teamId').exists() && !newData.child('teamId').exists()) || newData.child('teamId').val() == root.child('users').child(auth.uid).child('teamId').val())) || (data.exists() && newData.exists() && ((root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') || (root.child('roles').child(auth.uid).val() == 'manager' && ((data.child('assigneeUid').exists() && data.child('assigneeUid').val() == auth.uid) || (!data.child('assigneeUid').exists() && root.child('users').child(auth.uid).child('teamId').isString() && root.child('users').child(auth.uid).child('teamId').val() != '' && data.child('teamId').val() == root.child('users').child(auth.uid).child('teamId').val())))) && (data.child('createdBy').val() != auth.uid || root.child('roles').child(auth.uid).val() == 'superadmin') && newData.child('createdBy').val() == data.child('createdBy').val() && newData.child('title').val() == data.child('title').val() && newData.child('type').val() == data.child('type').val() && newData.child('person').val() == data.child('person').val() && newData.child('teamId').val() == data.child('teamId').val() && newData.child('assigneeUid').val() == data.child('assigneeUid').val() && (data.child('status').val() == 'open' || (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')) && (newData.child('status').val() == 'open' || newData.child('decision/byUid').val() == auth.uid) && (newData.child('status').val() != 'rejected' || (newData.child('decision/reason').isString() && newData.child('decision/reason').val().length > 0))) || (data.exists() && newData.exists() && data.child('createdBy').val() == auth.uid && data.child('status').val() == 'open' && newData.child('status').val() == 'withdrawn' && newData.child('createdBy').val() == data.child('createdBy').val() && newData.child('title').val() == data.child('title').val() && newData.child('type').val() == data.child('type').val() && newData.child('person').val() == data.child('person').val() && newData.child('teamId').val() == data.child('teamId').val() && newData.child('assigneeUid').val() == data.child('assigneeUid').val()))",
+        ".read": "auth != null && ((root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin' || root.child('hrStaff').child(auth.uid).val() == true || root.child('accountingStaff').child(auth.uid).val() == true) || data.child('createdBy').val() == auth.uid || (root.child('roles').child(auth.uid).val() == 'manager' && root.child('users').child(auth.uid).child('teamId').isString() && root.child('users').child(auth.uid).child('teamId').val() != '' && data.child('teamId').val() == root.child('users').child(auth.uid).child('teamId').val()) || data.child('assigneeUid').val() == auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.exists() && (root.child('roles').child(auth.uid).val() == 'mitarbeiter' || root.child('roles').child(auth.uid).val() == 'manager' || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') && newData.child('createdBy').val() == auth.uid && newData.child('status').val() == 'open' && !newData.child('decision').exists() && (!newData.child('assigneeUid').exists() || root.child('approvers').child(newData.child('assigneeUid').val()).exists()) && (newData.child('type').val() != 'Urlaub' || !newData.child('assigneeUid').exists() || !root.child('users').child(auth.uid).child('teamId').exists() || root.child('users').child(newData.child('assigneeUid').val()).child('teamId').val() == root.child('users').child(auth.uid).child('teamId').val()) && ((!root.child('users').child(auth.uid).child('teamId').exists() && !newData.child('teamId').exists()) || newData.child('teamId').val() == root.child('users').child(auth.uid).child('teamId').val())) || (data.exists() && newData.exists() && ((root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin') || (root.child('roles').child(auth.uid).val() == 'manager' && ((data.child('assigneeUid').exists() && data.child('assigneeUid').val() == auth.uid) || (!data.child('assigneeUid').exists() && root.child('users').child(auth.uid).child('teamId').isString() && root.child('users').child(auth.uid).child('teamId').val() != '' && data.child('teamId').val() == root.child('users').child(auth.uid).child('teamId').val())))) && (data.child('createdBy').val() != auth.uid || root.child('roles').child(auth.uid).val() == 'superadmin') && newData.child('createdBy').val() == data.child('createdBy').val() && newData.child('title').val() == data.child('title').val() && newData.child('type').val() == data.child('type').val() && newData.child('person').val() == data.child('person').val() && newData.child('teamId').val() == data.child('teamId').val() && newData.child('assigneeUid').val() == data.child('assigneeUid').val() && (data.child('status').val() == 'open' || (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')) && (newData.child('status').val() == 'open' || newData.child('decision/byUid').val() == auth.uid) && (newData.child('status').val() != 'rejected' || (newData.child('decision/reason').isString() && newData.child('decision/reason').val().length > 0))) || (data.exists() && newData.exists() && data.child('createdBy').val() == auth.uid && data.child('status').val() == 'open' && newData.child('status').val() == 'withdrawn' && newData.child('createdBy').val() == data.child('createdBy').val() && newData.child('title').val() == data.child('title').val() && newData.child('type').val() == data.child('type').val() && newData.child('person').val() == data.child('person').val() && newData.child('teamId').val() == data.child('teamId').val() && newData.child('assigneeUid').val() == data.child('assigneeUid').val()))",
         ".validate": "newData.hasChildren(['id','type','title','person','status','createdBy','createdAt'])",
         "id": {
           ".validate": "newData.isString() && newData.val() == $id"
@@ -352,7 +352,7 @@
       }
     },
     "approvers": {
-      ".read": "auth != null && (root.child('roles').child(auth.uid).val() == 'mitarbeiter' || root.child('roles').child(auth.uid).val() == 'manager' || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
+      ".read": "auth != null && (root.child('roles').child(auth.uid).val() == 'mitarbeiter' || root.child('roles').child(auth.uid).val() == 'manager' || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin' || root.child('roles').child(auth.uid).val() == 'gast')",
       ".write": false,
       "$uid": {
         ".validate": "newData.hasChild('name')",
@@ -362,13 +362,16 @@
         "funktion": {
           ".validate": "newData.isString() && newData.val().length <= 40"
         },
+        "teamId": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
         "$other": {
           ".validate": false
         }
       }
     },
     "formApprovers": {
-      ".read": "auth != null && (root.child('roles').child(auth.uid).val() == 'mitarbeiter' || root.child('roles').child(auth.uid).val() == 'manager' || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
+      ".read": "auth != null && (root.child('roles').child(auth.uid).val() == 'mitarbeiter' || root.child('roles').child(auth.uid).val() == 'manager' || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin' || root.child('roles').child(auth.uid).val() == 'gast')",
       "arbeitsnachweis": {
         ".write": "auth != null && (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
         "$uid": {
@@ -503,6 +506,22 @@
             ".validate": false
           }
         }
+      }
+    },
+    "hrStaff": {
+      ".read": "auth != null && (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
+        ".validate": "newData.isBoolean() && newData.val() == true"
+      }
+    },
+    "accountingStaff": {
+      ".read": "auth != null && (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).val() == 'admin' || root.child('roles').child(auth.uid).val() == 'superadmin')",
+        ".validate": "newData.isBoolean() && newData.val() == true"
       }
     }
   }

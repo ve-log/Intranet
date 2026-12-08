@@ -54,6 +54,7 @@ if (saveButton) {
   let ctx = null, sent = false, denied = "";
 
   init({
+    allowGuest: true,
     redirect: false,
     onDenied: (m) => { denied = /Gast/i.test(m) ? "Gastkonten können Formulare nicht senden." : "Bitte zuerst im Portal anmelden, um zu senden."; },
     onReady: async (c) => {
