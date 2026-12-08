@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#842d2a"><title>VE-Log · Bereichsübersicht</title>
+<link rel="icon" href="assets/img/favicon.png"><link rel="stylesheet" href="assets/css/dashboard.css">
+<style>
+:root{--brand:#8e2f2b;--ink:#202737;--muted:#687181;--line:#e7e9ee;--surface:#fff;--bg:#f4f6f9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}.wrap{max-width:1180px;margin:auto;padding:30px 24px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:13px;font-weight:800}.brand img{width:48px;height:48px;object-fit:contain}
+.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em}
+.back{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-weight:700}
+.hero{background:linear-gradient(120deg,#702522,#9e3b36);color:white;border-radius:20px;padding:30px;margin-bottom:28px;box-shadow:0 12px 30px #61201f20}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.8;font-weight:800}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.12;margin:8px 0}.hero p{margin:0;max-width:680px;color:#f6e8e7}
+.section{margin:28px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:13px}
+h2{font-size:19px;margin:0}.section-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:17px;min-height:130px;transition:transform .16s,border-color .16s,box-shadow .16s}
+.card:hover{transform:translateY(-2px);border-color:#c98c88;box-shadow:0 10px 24px #1720330c}
+.card .icon{width:38px;height:38px;border-radius:11px;background:#f8eeee;color:var(--brand);display:grid;place-items:center;font-size:19px;margin-bottom:12px}
+.card strong{display:block;font-size:15px}.card span{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+footer{border-top:1px solid var(--line);margin-top:35px;padding-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:600px){.wrap{padding:18px 14px 40px}.hero{padding:23px}.back{font-size:13px}}
+</style></head>
+<body><div class="wrap">
+<header><a class="brand" href="pages/mitarbeiter/dashboard.html"><img src="assets/img/logo.png" alt="VE-Log"><span>VE-Log<small>INTRANET · BEREICHSÜBERSICHT</small></span></a><a class="back" href="pages/mitarbeiter/dashboard.html">← Zum Dashboard</a></header>
+<section class="hero"><div class="eyebrow">Alles an einem Ort</div><h1>Bereiche &amp; Anwendungen</h1><p>Eine klare Übersicht der verfügbaren Intranet-Seiten. Öffne den passenden Arbeitsbereich direkt – deine Zugriffsrechte bleiben unverändert.</p></section>
+<section class="section"><div class="section-head"><div><h2>Arbeitsplatz</h2><p>Persönliche Funktionen und tägliche Abläufe</p></div></div><div class="cards">
+<a class="card" href="pages/mitarbeiter/dashboard.html"><div class="icon">▦</div><strong>Dashboard</strong><span>Persönliche Startseite und Schnellzugriffe</span></a>
+<a class="card" href="pages/mitarbeiter/zeiterfassung.html"><div class="icon">◷</div><strong>Zeiterfassung</strong><span>Arbeitszeiten und Pausen verwalten</span></a>
+<a class="card" href="pages/mitarbeiter/urlaub.html"><div class="icon">▣</div><strong>Urlaub</strong><span>Urlaubsanträge und Übersicht</span></a>
+<a class="card" href="pages/mitarbeiter/krankmeldung.html"><div class="icon">＋</div><strong>Krankmeldung</strong><span>Krankmeldungen erfassen und nachverfolgen</span></a>
+<a class="card" href="pages/mitarbeiter/schulungen.html"><div class="icon">◇</div><strong>Schulungen</strong><span>Schulungen und Nachweise</span></a>
+<a class="card" href="pages/mitarbeiter/kommunikation.html"><div class="icon">✉</div><strong>Kommunikation</strong><span>Mitteilungen und Austausch</span></a>
+<a class="card" href="pages/mitarbeiter/design.html"><div class="icon">⚙</div><strong>Dashboard gestalten</strong><span>Widgets, Reihenfolge und Farbschema anpassen</span></a>
+<a class="card" href="pages/mitarbeiter/benutzerkonto.html"><div class="icon">◎</div><strong>Benutzerkonto</strong><span>Persönliche Kontoeinstellungen</span></a>
+</div></section>
+<section class="section"><div class="section-head"><div><h2>Personal &amp; Verwaltung</h2><p>Personalprozesse und administrative Aufgaben</p></div></div><div class="cards">
+<a class="card" href="pages/personal/personalmanagement.html"><div class="icon">♙</div><strong>Personalmanagement</strong><span>Mitarbeiter und Personalstammdaten</span></a>
+<a class="card" href="pages/personal/personaluebersicht.html"><div class="icon">☷</div><strong>Personalübersicht</strong><span>Übersichten und Mitarbeiterinformationen</span></a>
+<a class="card" href="pages/personal/mitarbeiter-anlegen.html"><div class="icon">＋</div><strong>Mitarbeiter anlegen</strong><span>Neue Mitarbeiter erfassen</span></a>
+<a class="card" href="pages/personal/benutzerverwaltung.html"><div class="icon">♧</div><strong>Benutzerverwaltung</strong><span>Konten, Rollen und Teamzuordnungen verwalten</span></a>
+<a class="card" href="pages/personal/genehmigungen.html"><div class="icon">✓</div><strong>Genehmigungen</strong><span>Anträge prüfen und bearbeiten</span></a>
+<a class="card" href="pages/personal/krankmeldungen.html"><div class="icon">＋</div><strong>Krankmeldungen</strong><span>Eingehende Meldungen verwalten</span></a>
+<a class="card" href="pages/personal/unterweisungen.html"><div class="icon">▤</div><strong>Unterweisungen</strong><span>Unterweisungen dokumentieren</span></a>
+<a class="card" href="pages/personal/fuehrerscheine.html"><div class="icon">▱</div><strong>Führerscheine</strong><span>Führerscheine und Fristen im Blick behalten</span></a>
+</div></section>
+<section class="section"><div class="section-head"><div><h2>Formulare &amp; Nachweise</h2><p>Dokumente, Material und Baustellenprozesse</p></div></div><div class="cards">
+<a class="card" href="pages/formulare/formular.html"><div class="icon">▤</div><strong>Formularübersicht</strong><span>Zentrale Sammlung der Formulare</span></a>
+<a class="card" href="pages/formulare/arbeitsnachweis.html"><div class="icon">☑</div><strong>Arbeitsnachweis</strong><span>Arbeitsleistungen dokumentieren</span></a>
+<a class="card" href="pages/formulare/leistungsnachweis.html"><div class="icon">▧</div><strong>Leistungsnachweis</strong><span>Leistungen erfassen und nachweisen</span></a>
+<a class="card" href="pages/formulare/lieferschein.html"><div class="icon">▣</div><strong>Lieferschein</strong><span>Lieferungen dokumentieren</span></a>
+<a class="card" href="pages/formulare/materialversand.html"><div class="icon">⇧</div><strong>Materialversand</strong><span>Materialbewegungen erfassen</span></a>
+<a class="card" href="pages/formulare/materialausgabe.html"><div class="icon">⇩</div><strong>Materialausgabe</strong><span>Materialausgaben dokumentieren</span></a>
+<a class="card" href="pages/formulare/baustelle.html"><div class="icon">⌂</div><strong>Baustelle</strong><span>Baustellenbezogene Formulare</span></a>
+<a class="card" href="pages/gast/dashboard.html"><div class="icon">◉</div><strong>Gastportal</strong><span>Externer Zugang für Gastkonten</span></a>
+</div></section>
+<section class="section"><div class="section-head"><div><h2>Betrieb &amp; Fuhrpark</h2><p>Planung, Fahrzeuge und Auswertungen</p></div></div><div class="cards">
+<a class="card" href="pages/betrieb/einsatzplanung.html"><div class="icon">▦</div><strong>Einsatzplanung</strong><span>Einsätze und Ressourcen planen</span></a>
+<a class="card" href="pages/betrieb/fahrzeuge.html"><div class="icon">▰</div><strong>Fuhrpark</strong><span>Fahrzeuge verwalten</span></a>
+<a class="card" href="pages/betrieb/statistiken.html"><div class="icon">▥</div><strong>Statistiken</strong><span>Auswertungen und Kennzahlen</span></a>
+<a class="card" href="pages/betrieb/wartung.html"><div class="icon">⚒</div><strong>Wartung</strong><span>Wartungsübersicht und Termine</span></a>
+<a class="card" href="pages/betrieb/baustellennachkalkulation.html"><div class="icon">∑</div><strong>Baustellennachkalkulation</strong><span>Nachkalkulation und Kostenübersicht</span></a>
+</div></section>
+<footer>VE-Log Intranet · Die Übersicht bündelt die vorhandenen Seiten. Sichtbarkeit und Zugriff werden weiterhin durch die jeweilige Anmeldung und Rollenprüfung gesteuert.</footer>
+</div></body></html>

@@ -26,7 +26,7 @@
  <section class="access-denied" id="accessDenied" role="alert" hidden><strong>Zugriff nicht freigegeben</strong><p id="accessDeniedText" style="margin-top:6px">Nur Administratoren und Superadministratoren dürfen Mitarbeiterkonten anlegen.</p><p style="margin-top:12px"><a href="../mitarbeiter/dashboard.html"><u>Zurück zum Dashboard</u></a></p></section>
  <section class="panel" id="createPanel" hidden>
   <div class="panel-head"><h2>Neues Mitarbeiterkonto</h2><span class="tag">ADMINISTRATION</span></div>
-  <p class="helper" style="margin:-10px 0 20px">Das Konto erhält standardmäßig die Rolle „Mitarbeiter“. Die Person kann über eine E-Mail zum Zurücksetzen ihres Passworts ein eigenes Passwort festlegen.</p>
+  <p class="helper" style="margin:-10px 0 20px">Die Abteilung legt fest, welcher Genehmiger für die Person zuständig ist. Die Person kann über eine E-Mail zum Zurücksetzen ihres Passworts ein eigenes Passwort festlegen.</p>
   <form id="createForm" novalidate>
    <div class="field-grid">
     <div class="field"><label for="firstName">Vorname *</label><input id="firstName" name="firstName" autocomplete="given-name" maxlength="100" required></div>
@@ -34,7 +34,10 @@
     <div class="field"><label for="newEmployeeEmail">E-Mail-Adresse *</label><input id="newEmployeeEmail" name="email" type="email" autocomplete="email" maxlength="254" required></div>
     <div class="field"><label for="phone">Telefonnummer</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
     <div class="field"><label for="displayName">Anzeigename (optional)</label><input id="displayName" name="displayName" maxlength="80"></div>
-    <div class="field"><label for="department">Team / Abteilung (optional)</label><input id="department" name="department" maxlength="100"></div>
+    <div class="field"><label for="department">Abteilung *</label><input id="department" name="department" maxlength="100" list="departmentList" autocomplete="off" required placeholder="z. B. Tiefbau, Logistik, Verwaltung"><datalist id="departmentList"></datalist><p class="helper" style="margin-top:6px">Bestehende Abteilung wählen oder neu eingeben. Auf die Schreibweise achten: Groß-/Kleinschreibung zählt, „Tiefbau“ und „Tief-Bau“ sind verschiedene Abteilungen.</p></div>
+    <div class="field"><label for="accountRole">Funktion im Genehmigungsablauf *</label><select id="accountRole" name="accountRole"><option value="mitarbeiter">Mitarbeiter</option><option value="manager">Genehmiger (Manager / Bauleiter)</option></select><p class="helper" style="margin-top:6px" id="roleHelp">Ein Genehmiger kann Urlaub und Formulare nur für Mitarbeiter seiner eigenen Abteilung genehmigen oder ablehnen.</p></div>
+    <div class="field"><label for="isHr">Personalabteilung (HR)</label><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="isHr" name="isHr" type="checkbox" style="margin-top:3px"><span>Darf alle genehmigten Formulare, Urlaube und Krankmeldungen in der HR-Übersicht einsehen (nur lesen). Die Person bleibt normaler Mitarbeiter bzw. Genehmiger.</span></label></div>
+    <div class="field"><label for="isAcc">Buchhaltung</label><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="isAcc" name="isAcc" type="checkbox" style="margin-top:3px"><span>Erhält jede genehmigte Entscheidung per E-Mail (Formulare mit PDF) und sieht sie in der Übersicht (nur lesen, ohne Krankmeldungen).</span></label></div>
    </div>
    <p class="helper">Ein Mitarbeiterkonto wird erst nach bestätigter Berechtigung angelegt. Falls das Senden der Passwort-E-Mail fehlschlägt, kannst du sie nachträglich erneut senden.</p>
    <div class="button-row"><button class="primary" id="createButton" type="submit" disabled>Mitarbeiter anlegen</button><button class="secondary" id="resetForm" type="reset">Formular leeren</button></div>
@@ -77,6 +80,17 @@ function setAccessState(){
  if(!allowed){$('loadStatus').hidden=true;$('createPanel').hidden=true;$('accessDenied').hidden=false;return}
  $('accessDenied').hidden=true;$('loadStatus').hidden=true;$('createPanel').hidden=false;
  $('createButton').disabled=submitting;
+ loadDepartments();
+}
+let departmentsLoaded=false;
+async function loadDepartments(){
+ if(departmentsLoaded||!D||!mainDb)return;departmentsLoaded=true;
+ try{
+  const snap=await D.get(D.ref(mainDb,'users')),names=new Map();
+  snap.forEach(child=>{const v=child.val()||{},t=String(v.teamId||'').replace(/\s+/g,' ').trim();if(t&&!names.has(t))names.set(t,t)});
+  const list=$('departmentList');list.replaceChildren();
+  [...names.values()].sort((a,b)=>a.localeCompare(b,'de')).forEach(n=>{const o=document.createElement('option');o.value=n;list.append(o)});
+ }catch{departmentsLoaded=false}
 }
 function setBusy(busy){submitting=busy;$('createButton').disabled=busy||!allowed;$('resetForm').disabled=busy;$('createButton').textContent=busy?'Konto wird angelegt …':'Mitarbeiter anlegen'}
 function cleanupSecondary(){for(const app of secondaryApps){try{app.delete()}catch{}}secondaryApps.clear()}
@@ -97,15 +111,17 @@ async function provisionEmployee(values){
   const uid=createdUser.uid;
   if(session!==generation||currentUser?.uid!==authAtStart.uid||!allowed)throw new Error('Deine Sitzung oder Berechtigung hat sich während des Vorgangs geändert.');
   const fullName=[values.firstName,values.lastName].filter(Boolean).join(' ');
-  const profile={vorname:values.firstName,nachname:values.lastName,handy:values.phone,telefon:values.phone,benutzername:values.displayName,email,abteilung:values.department,createdAt:Date.now(),createdBy:authAtStart.uid,preferences:{urlaub:false,dokumente:false}};
+  const profile={vorname:values.firstName,nachname:values.lastName,handy:values.phone,telefon:values.phone,benutzername:values.displayName,email,abteilung:values.department,teamId:values.department,createdAt:Date.now(),createdBy:authAtStart.uid,preferences:{urlaub:false,dokumente:false}};
   const changes={};
   changes['users/'+uid]=profile;
-  changes['roles/'+uid]='mitarbeiter';
+  changes['roles/'+uid]=values.accountRole==='manager'?'manager':'mitarbeiter';
+  if(values.isHr)changes['hrStaff/'+uid]=true;
+  if(values.isAcc)changes['accountingStaff/'+uid]=true;
   await D.update(D.ref(mainDb),changes);
   if(session!==generation||currentUser?.uid!==authAtStart.uid)throw new Error('Deine Sitzung hat sich geändert. Das Mitarbeiterkonto wurde angelegt, aber der Abschlussstatus konnte nicht geprüft werden.');
   let resetSent=true,resetError='';
   try{await A.sendPasswordResetEmail(secondaryAuth,email)}catch(error){resetSent=false;resetError=friendlyError(error)}
-  return{uid,email,fullName,resetSent,resetError};
+  return{uid,email,fullName,resetSent,resetError,accountRole:values.accountRole,department:values.department,isHr:values.isHr,isAcc:values.isAcc};
  }catch(error){
   if(createdUser){
    try{await A.deleteUser(createdUser)}catch{error.rollbackFailed=true}
@@ -114,10 +130,12 @@ async function provisionEmployee(values){
  }finally{try{await A.signOut(secondaryAuth)}catch{}try{await app.delete()}catch{}secondaryApps.delete(app)}
 }
 function validateForm(){
- const firstName=$('firstName').value.trim(),lastName=$('lastName').value.trim(),email=$('newEmployeeEmail').value.trim(),phone=$('phone').value.trim(),displayName=$('displayName').value.trim(),department=$('department').value.trim();
+ const firstName=$('firstName').value.trim(),lastName=$('lastName').value.trim(),email=$('newEmployeeEmail').value.trim(),phone=$('phone').value.trim(),displayName=$('displayName').value.trim(),department=$('department').value.replace(/\s+/g,' ').trim(),accountRole=$('accountRole').value,isHr=$('isHr').checked,isAcc=$('isAcc').checked;
  if(!firstName||!lastName){showMessage('formStatus','Bitte Vorname und Nachname eingeben.',true);return null}
  if(!email||!$('newEmployeeEmail').checkValidity()){showMessage('formStatus','Bitte eine gültige E-Mail-Adresse eingeben.',true);return null}
- return{firstName,lastName,email,phone,displayName,department};
+ if(!department){showMessage('formStatus','Bitte eine Abteilung angeben. Sie bestimmt, welcher Genehmiger für diese Person zuständig ist.',true);return null}
+ if(department.length>100){showMessage('formStatus','Der Abteilungsname ist zu lang (maximal 100 Zeichen).',true);return null}
+ return{firstName,lastName,email,phone,displayName,department,accountRole,isHr,isAcc};
 }
 $('createForm').addEventListener('submit',async event=>{
  event.preventDefault();clearMessage('formStatus');if(submitting)return;
@@ -127,7 +145,7 @@ $('createForm').addEventListener('submit',async event=>{
   const result=await provisionEmployee(values);
   createdEmail=result.email;$('createForm').hidden=true;$('createdCard').hidden=false;
   $('createdHeading').textContent='Mitarbeiterkonto angelegt';
-  $('createdDescription').textContent=result.fullName+' ('+result.email+') wurde mit der Rolle „Mitarbeiter“ angelegt. '+(result.resetSent?'Eine E-Mail zum Festlegen des Passworts wurde versendet.':'Das Konto ist angelegt, aber die Passwort-E-Mail konnte nicht versendet werden: '+result.resetError);
+  $('createdDescription').textContent=result.fullName+' ('+result.email+') wurde in der Abteilung „'+result.department+'“ als '+(result.accountRole==='manager'?'Genehmiger (Manager)':'Mitarbeiter')+(result.isHr?' mit HR-Zugriff':'')+(result.isAcc?' mit Buchhaltungs-Zugriff':'')+' angelegt. '+(result.resetSent?'Eine E-Mail zum Festlegen des Passworts wurde versendet.':'Das Konto ist angelegt, aber die Passwort-E-Mail konnte nicht versendet werden: '+result.resetError);
   $('resendResetEmail').hidden=result.resetSent;
   if(result.rollbackFailed){showMessage('formStatus','Das Anlegen des Kontos ist fehlgeschlagen und Firebase konnte das neue Authentifizierungskonto nicht automatisch entfernen. Bitte prüfe Firebase Authentication und die Realtime Database. '+friendlyError(new Error()),true);$('formStatus').hidden=false}
  }catch(error){
