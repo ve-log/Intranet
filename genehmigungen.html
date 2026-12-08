@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="de"><head>
 <link rel="icon" type="image/png" href="../../assets/img/favicon.png">
 <script src="../../assets/js/firebase-config.js"></script>
-<script src="../../assets/js/access.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>VE-Log · Anträge &amp; Genehmigungen</title><link rel="stylesheet" href="../../assets/css/wartung.css"><link rel="stylesheet" href="../../assets/css/genehmigungen.css"></head><body><aside class="sidebar"><a class="brand" href="../mitarbeiter/dashboard.html"><img src="../../assets/img/logo.png" alt="VE-Log" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><b hidden>VE-Log</b><small>MITARBEITERPORTAL</small></a><div class="nav-label">ARBEITSPLATZ</div><nav><a href="../mitarbeiter/dashboard.html">▦ Dashboard</a><a href="personalmanagement.html">♙ Mitarbeiter</a><a href="../formulare/formular.html">▤ Formulare</a><a href="../mitarbeiter/urlaub.html">▦ Urlaub</a><a href="../betrieb/fahrzeuge.html">▱ Fahrzeuge</a><a href="../betrieb/wartung.html">⚙ Wartung</a><a class="active" href="genehmigungen.html">✓ Genehmigungen</a><a href="hr-uebersicht.html" data-hr-only style="display:none">☰ HR-Übersicht</a><a href="../betrieb/einsatzplanung.html">▦ Einsatzplanung</a><a href="../mitarbeiter/kommunikation.html">☏ Kommunikation</a></nav><div class="side-note">Alles für deinen Arbeitsalltag.<br>Einfach an einem Ort.</div></aside><div class="shell"><header><div class="crumb">Arbeitsplatz / <strong>Anträge &amp; Genehmigungen</strong></div><div class="user"><span class="avatar">VE</span><span><strong id="userEmail">Anmeldung wird geprüft</strong><br><span class="muted">Firebase-Konto</span></span></div></header><main id="main">
+<script src="../../assets/js/access.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>VE-Log · Anträge &amp; Genehmigungen</title><link rel="stylesheet" href="../../assets/css/wartung.css"><link rel="stylesheet" href="../../assets/css/genehmigungen.css"></head><body><aside class="sidebar"><a class="brand" href="../mitarbeiter/dashboard.html"><img src="../../assets/img/logo.png" alt="VE-Log" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><b hidden>VE-Log</b><small>MITARBEITERPORTAL</small></a><div class="nav-label">ARBEITSPLATZ</div><nav><a href="../mitarbeiter/dashboard.html">▦ Dashboard</a><a href="personalmanagement.html">♙ Mitarbeiter</a><a href="../formulare/formular.html">▤ Formulare</a><a href="../mitarbeiter/urlaub.html">▦ Urlaub</a><a href="../betrieb/fahrzeuge.html">▱ Fahrzeuge</a><a href="../betrieb/wartung.html">⚙ Wartung</a><a class="active" href="genehmigungen.html">✓ Genehmigungen</a><a href="../betrieb/einsatzplanung.html">▦ Einsatzplanung</a><a href="../mitarbeiter/kommunikation.html">☏ Kommunikation</a></nav><div class="side-note">Alles für deinen Arbeitsalltag.<br>Einfach an einem Ort.</div></aside><div class="shell"><header><div class="crumb">Arbeitsplatz / <strong>Anträge &amp; Genehmigungen</strong></div><div class="user"><span class="avatar">VE</span><span><strong id="userEmail">Anmeldung wird geprüft</strong><br><span class="muted">Firebase-Konto</span></span></div></header><main id="main">
 <section class="intro"><div><div class="eyebrow">Betrieb &amp; Verwaltung</div><h1 id="pageTitle">Anträge &amp; Genehmigungen</h1><p class="muted" id="pageSub">Hier siehst du Urlaub und Formulare, die dir gesendet wurden, und entscheidest darüber.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="genehmiger-vorlagen.html" title="Festlegen, wer welche Formularvorlage genehmigen darf">⚑ Genehmiger je Vorlage</a><button type="button" class="btn" id="rebuildBtn" hidden title="Liest alle Manager/Bauleiter neu ein und füllt damit die Auswahl „Senden an“ in den Formularen">Empfängerliste aktualisieren</button><a class="btn primary" href="../mitarbeiter/urlaubformular.html">＋ Urlaub beantragen</a></div></section>
 <div class="demo" id="connectionNotice">Verbindung wird geprüft …</div>
 <section class="stats">
@@ -135,19 +135,8 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("deta
 ["search", "filter", "type", "scope"].forEach(id => $(id).addEventListener(id === "search" ? "input" : "change", render));
 
 init({
-  allowGuest: true,
   onDenied: msg => notice(msg, true),
   onReady: c => {
-    if (c.role === "gast") { // Gäste: Menü auf den Gast-Bereich beschränken
-      const nav = document.querySelector(".sidebar nav");
-      if (nav) {
-        nav.replaceChildren();
-        [["../gast/dashboard.html", "▦ Gast-Dashboard"], ["../gast/formular.html", "▤ Formulare"], ["../gast/nachweise.html", "▣ Meine Nachweise"], ["genehmigungen.html", "✓ Meine Genehmigungen", true]].forEach(([h, t, act]) => {
-          const a = document.createElement("a"); a.href = h; a.textContent = t; if (act) a.className = "active"; nav.append(a);
-        });
-      }
-      const brand = document.querySelector(".sidebar .brand"); if (brand) brand.href = "../gast/dashboard.html";
-    }
     ctx = c; const isDecider = DECIDERS.includes(c.role);
     $("userEmail").textContent = c.name;
     $("scope").hidden = !isDecider; $("rebuildBtn").hidden = !(c.role === "admin" || c.role === "superadmin");
@@ -160,6 +149,4 @@ init({
     }, err => notice("Zugriff verweigert oder Datenbankregeln fehlen: " + err.message, true));
   },
 });
-</script><script type="module" src="../../assets/js/hr-link.js"></script>
-<script type="module" src="../../assets/js/approval-badge.js"></script>
-</body></html>
+</script></body></html>
