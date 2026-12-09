@@ -82,6 +82,7 @@
 <div class="preview-head"><div><h2 id="previewTitle">Vorschau</h2><span class="preview-badge" id="previewBadge">NOCH NICHT GESPEICHERT</span></div>
 <div class="preview-tools"><button type="button" id="previewBig">Vergrößern</button><button type="button" id="previewHide">Ausblenden</button></div></div>
 <div class="preview-stage" id="previewStage"><iframe id="previewFrame" title="Vorschau deines Dashboards" tabindex="-1"></iframe></div>
+<p class="preview-note" id="previewWarn" hidden style="color:#9a1c1c;font-weight:600">Die Vorschau kann Änderungen nicht anzeigen, weil die Datei dashboard.html in pages/mitarbeiter/ noch alt ist. Bitte die neue dashboard.html hochladen und die Seite mit Strg+F5 neu laden.</p>
 <p class="preview-note">Die Vorschau zeigt dein Dashboard mit der aktuellen Auswahl. Erst „Änderungen speichern“ übernimmt sie dauerhaft.</p>
 </section></aside></div>
 </main></div>
@@ -116,7 +117,10 @@ function sendPreview(){
  if(!frameReady||!frame.contentWindow)return;
  try{frame.contentWindow.postMessage({type:'velog-preview',prefs:{widgetOrder:prefs.widgetOrder,hiddenWidgets:prefs.hiddenWidgets,hiddenModules:prefs.hiddenModules,widgetSizes:prefs.widgetSizes,scale:prefs.scale,theme:currentTheme()}},location.origin)}catch{}
 }
-frame.addEventListener('load',()=>{frameReady=true;fitPreview();sendPreview()});
+let readyTimer=null;
+function previewWarn(on){const n=$('previewWarn');if(n)n.hidden=!on}
+frame.addEventListener('load',()=>{frameReady=true;fitPreview();sendPreview();clearTimeout(readyTimer);readyTimer=setTimeout(()=>previewWarn(true),3000)});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||!e.data||e.data.type!=='velog-preview-ready')return;clearTimeout(readyTimer);previewWarn(false);sendPreview()});
 new ResizeObserver(fitPreview).observe(stage);
 document.querySelectorAll('input[name="theme"]').forEach(r=>r.addEventListener('change',()=>{prefs.theme=r.value;sendPreview()}));
 function setScale(v){prefs.scale=Math.min(1.4,Math.max(.8,Math.round(v*20)/20));$('scaleRange').value=Math.round(prefs.scale*100);$('scaleOut').textContent=Math.round(prefs.scale*100)+' %';sendPreview()}
