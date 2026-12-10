@@ -10,32 +10,16 @@
 <script src="../../assets/js/access.js"></script>
 <link rel="stylesheet" href="../../assets/css/einstellungen.css">
 <style>
-.design-wrap{max-width:1480px;margin:0 auto;padding-bottom:40px}
-.design-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,560px);gap:22px;align-items:start}
-.design-layout.preview-off{grid-template-columns:minmax(0,1fr)}.design-layout.preview-off .preview-col{display:none}
-.design-layout.preview-big{grid-template-columns:minmax(0,1fr)}.design-layout.preview-big .preview-col{order:-1;position:static}
-.preview-col{position:sticky;top:14px}
-.preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.preview-head h2{margin:0}.preview-tools{display:flex;gap:8px}
-.preview-tools button,.preview-toggle{border:1px solid var(--line,#e5e7eb);background:#f8f8fa;border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}
-.preview-badge{display:inline-block;font-size:11px;font-weight:750;letter-spacing:.06em;color:#8a5a00;background:#fff3d6;border-radius:999px;padding:3px 9px}
-.preview-stage{position:relative;overflow:hidden;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:#f5f6f8;height:520px}
-.preview-big .preview-stage{height:720px}
-.preview-stage iframe{position:absolute;left:0;top:0;width:1400px;height:1000px;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
-.preview-note{margin:10px 0 0;font-size:12px;color:var(--muted)}
-.preview-show-row{display:none;margin:0 0 14px}.preview-show-row.on{display:block}
-@media(max-width:1100px){.design-layout{grid-template-columns:minmax(0,1fr)}.preview-col{position:static;order:-1}.preview-stage,.preview-big .preview-stage{height:380px}}
+.design-wrap{max-width:1120px;margin:0 auto;padding-bottom:40px}
 .design-intro{margin:22px 0 24px}.design-intro p{color:var(--muted);max-width:760px}
 .design-panel{background:var(--surface,#fff);border:1px solid var(--line,#e5e7eb);border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 6px 24px #1720330b}
 .design-panel h2{margin:0 0 7px}.hint{color:var(--muted);font-size:14px;margin:0}
 .widget-list{display:grid;gap:10px;margin-top:18px}
-.widget-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto auto;gap:12px;align-items:center;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:12px;background:#fff}
+.widget-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;gap:12px;align-items:center;border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:12px;background:#fff}
 .widget-row.dragging{opacity:.45;border-style:dashed}.widget-row.over{outline:2px solid var(--brand,#8e2f2b)}
 .drag-handle{border:0;background:#f3f4f6;color:#596273;border-radius:9px;width:40px;height:40px;font-size:20px;cursor:grab}
 .widget-name{font-weight:750}.widget-desc{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .widget-toggle{display:flex;align-items:center;gap:7px;color:#535b69;font-size:13px;white-space:nowrap}.widget-toggle input{accent-color:var(--brand,#8e2f2b);width:17px;height:17px}
-.size-pick{display:flex;align-items:center;gap:6px;font-size:13px;color:#535b69;white-space:nowrap}.size-pick select{border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit;font-size:13px;background:#fff}
-.scale-row{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}.scale-row input[type=range]{flex:1 1 220px;accent-color:var(--brand,#8e2f2b)}.scale-row button{border:1px solid var(--line);background:#f8f8fa;border-radius:8px;width:38px;height:38px;font-size:20px;cursor:pointer}.scale-row output{min-width:56px;font-weight:750}
 .move-controls{display:flex;gap:5px}.move-controls button{border:1px solid var(--line);background:#f8f8fa;border-radius:7px;padding:7px 10px}
 .theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
 .theme-option{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:12px;cursor:pointer}
@@ -48,7 +32,7 @@
 .design-actions button{border:0;border-radius:9px;padding:11px 17px;font:inherit;font-weight:700;cursor:pointer}
 .design-actions a[hidden]{display:none!important}.primary{background:var(--brand,#8e2f2b);color:white}.secondary{background:#f1f3f5;color:#344054}
 .status{margin-top:14px;font-size:14px;color:var(--muted)}.status.error{color:#b42318}
-@media(max-width:650px){.design-panel{padding:16px}.widget-row{grid-template-columns:36px minmax(0,1fr) auto}.size-pick{grid-column:2/-1}.move-controls{grid-column:2/-1}.drag-handle{width:34px;height:38px}}
+@media(max-width:650px){.design-panel{padding:16px}.widget-row{grid-template-columns:36px minmax(0,1fr) auto}.move-controls{grid-column:2/-1}.drag-handle{width:34px;height:38px}}
 </style>
 </head>
 <body>
@@ -64,11 +48,7 @@
 <header class="topbar"><div class="breadcrumb"><a href="dashboard.html">Arbeitsplatz</a> &nbsp;/&nbsp; <a href="einstellungen.html">Einstellungen</a> &nbsp;/&nbsp; <strong>Dashboard-Design</strong></div><a class="quiet-button" href="einstellungen.html">← Einstellungen</a></header>
 <main id="main" class="design-wrap" hidden>
 <div class="design-intro"><div class="eyebrow">Dein Arbeitsplatz · Deine Auswahl</div><h1>Dashboard gestalten</h1><p>Ziehe die Bereiche an die gewünschte Position oder nutze die Pfeile. Du kannst einzelne Bereiche ausblenden. Die Einstellungen gelten für dein Benutzerkonto in diesem Browser.</p></div>
-<div class="preview-show-row" id="previewShowRow"><button type="button" class="preview-toggle" id="previewShow">Vorschau einblenden</button></div>
-<div class="design-layout" id="designLayout"><div class="design-controls">
 <section class="design-panel"><h2>Dashboard-Layout</h2><p class="hint">Mit dem Griff links kannst du einen Bereich per Drag-and-drop verschieben. Auf kleinen Bildschirmen kannst du die Pfeile verwenden.</p><div id="widgetList" class="widget-list"></div></section>
-<section class="design-panel"><h2>Anzeigegröße</h2><p class="hint">Vergrößere oder verkleinere das gesamte Dashboard. Einzelne Bereiche kannst du oben in der Liste über „Größe“ anpassen.</p>
-<div class="scale-row"><button type="button" id="scaleDown" aria-label="Kleiner">−</button><input id="scaleRange" type="range" min="80" max="140" step="5" value="100" aria-label="Anzeigegröße in Prozent"><button type="button" id="scaleUp" aria-label="Größer">+</button><output id="scaleOut" for="scaleRange">100 %</output></div></section>
 <section class="design-panel"><h2>Design-Vorlage</h2><p class="hint">Wähle die Farb- und Darstellungsvariante deines Dashboards.</p><div class="theme-grid">
 <label class="theme-option"><input type="radio" name="theme" value=""><span class="swatch" style="background:linear-gradient(135deg,#18243b 50%,#f5f6f8 50%)"></span><span><strong>Business</strong><br><small>Standard</small></span></label>
 <label class="theme-option"><input type="radio" name="theme" value="minimal"><span class="swatch" style="background:linear-gradient(135deg,#fff 50%,#e9edf2 50%)"></span><span><strong>Hell &amp; minimal</strong></span></label>
@@ -77,14 +57,6 @@
 </div></section>
 <section class="design-panel"><h2>Deine Bereiche</h2><p class="hint">Hier kannst du Portalbereiche ein- oder ausblenden. Deine Berechtigungen bleiben unverändert.</p><div id="moduleChoices" class="module-list"></div>
 <div class="design-actions"><button class="primary" id="save" type="button">Änderungen speichern</button><button class="secondary" id="showAll" type="button">Alles anzeigen</button><button class="secondary" id="reset" type="button">Standard wiederherstellen</button><a class="secondary" id="toDashboard" href="dashboard.html" hidden style="display:inline-block;text-decoration:none;border-radius:9px;padding:11px 17px;font-weight:700">Zum Dashboard →</a></div><p id="status" class="status" role="status" aria-live="polite"></p></section>
-</div>
-<aside class="preview-col" id="previewCol" aria-labelledby="previewTitle"><section class="design-panel">
-<div class="preview-head"><div><h2 id="previewTitle">Vorschau</h2><span class="preview-badge" id="previewBadge">NOCH NICHT GESPEICHERT</span></div>
-<div class="preview-tools"><button type="button" id="previewBig">Vergrößern</button><button type="button" id="previewHide">Ausblenden</button></div></div>
-<div class="preview-stage" id="previewStage"><iframe id="previewFrame" title="Vorschau deines Dashboards" tabindex="-1"></iframe></div>
-<p class="preview-note" id="previewWarn" hidden style="color:#9a1c1c;font-weight:600">Die Vorschau kann Änderungen nicht anzeigen, weil die Datei dashboard.html in pages/mitarbeiter/ noch alt ist. Bitte die neue dashboard.html hochladen und die Seite mit Strg+F5 neu laden.</p>
-<p class="preview-note">Die Vorschau zeigt dein Dashboard mit der aktuellen Auswahl. Erst „Änderungen speichern“ übernimmt sie dauerhaft.</p>
-</section></aside></div>
 </main></div>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -105,51 +77,23 @@ const modules=[
  ['../formulare/formular.html','Formulare'],['urlaub.html','Urlaub'],
  ['../personal/genehmigungen.html','Anträge & Genehmigungen']
 ];
-const frame=$('previewFrame'),stage=$('previewStage'),layout=$('designLayout');
-let frameReady=false,savedSnapshot='';
-function fitPreview(){const w=stage.clientWidth;if(!w)return;const k=w/1400;frame.style.transform='scale('+k+')';frame.style.height=Math.ceil(stage.clientHeight/k)+'px'}
-function currentTheme(){return document.querySelector('input[name="theme"]:checked')?.value||''}
-function snapshot(){return JSON.stringify({z:prefs.scale,s:prefs.widgetSizes,o:prefs.widgetOrder,w:[...prefs.hiddenWidgets].sort(),m:[...prefs.hiddenModules].sort(),t:currentTheme()})}
-function sendPreview(){
- if(!uid)return;
- if(!frame.getAttribute('src')){frame.src='dashboard.html?preview=1';return}
- const dirty=snapshot()!==savedSnapshot;$('previewBadge').textContent=dirty?'NOCH NICHT GESPEICHERT':'GESPEICHERT';
- if(!frameReady||!frame.contentWindow)return;
- try{frame.contentWindow.postMessage({type:'velog-preview',prefs:{widgetOrder:prefs.widgetOrder,hiddenWidgets:prefs.hiddenWidgets,hiddenModules:prefs.hiddenModules,widgetSizes:prefs.widgetSizes,scale:prefs.scale,theme:currentTheme()}},location.origin)}catch{}
-}
-let readyTimer=null;
-function previewWarn(on){const n=$('previewWarn');if(n)n.hidden=!on}
-frame.addEventListener('load',()=>{frameReady=true;fitPreview();sendPreview();clearTimeout(readyTimer);readyTimer=setTimeout(()=>previewWarn(true),3000)});
-window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||!e.data||e.data.type!=='velog-preview-ready')return;clearTimeout(readyTimer);previewWarn(false);sendPreview()});
-new ResizeObserver(fitPreview).observe(stage);
-document.querySelectorAll('input[name="theme"]').forEach(r=>r.addEventListener('change',()=>{prefs.theme=r.value;sendPreview()}));
-function setScale(v){prefs.scale=Math.min(1.4,Math.max(.8,Math.round(v*20)/20));$('scaleRange').value=Math.round(prefs.scale*100);$('scaleOut').textContent=Math.round(prefs.scale*100)+' %';sendPreview()}
-$('scaleRange').addEventListener('input',e=>setScale(e.target.value/100));
-$('scaleDown').addEventListener('click',()=>setScale(prefs.scale-.05));
-$('scaleUp').addEventListener('click',()=>setScale(prefs.scale+.05));
-function setPreview(mode){layout.classList.toggle('preview-off',mode==='off');layout.classList.toggle('preview-big',mode==='big');$('previewShowRow').classList.toggle('on',mode==='off');$('previewBig').textContent=mode==='big'?'Verkleinern':'Vergrößern';requestAnimationFrame(fitPreview)}
-$('previewBig').addEventListener('click',()=>setPreview(layout.classList.contains('preview-big')?'on':'big'));
-$('previewHide').addEventListener('click',()=>setPreview('off'));
-$('previewShow').addEventListener('click',()=>setPreview('on'));
-let uid=null,prefs={theme:'',hiddenWidgets:[],widgetOrder:[],hiddenModules:[],widgetSizes:{},scale:1},dragKey=null;
+let uid=null,prefs={theme:'',hiddenWidgets:[],widgetOrder:[],hiddenModules:[]},dragKey=null;
 const storageKey=()=>`velog:dashboard:preferences:${uid}`;
 function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error)}
-function normalize(){prefs.widgetSizes=prefs.widgetSizes&&typeof prefs.widgetSizes==='object'&&!Array.isArray(prefs.widgetSizes)?prefs.widgetSizes:{};const sc=Number(prefs.scale);prefs.scale=Number.isFinite(sc)?Math.min(1.4,Math.max(.8,Math.round(sc*20)/20)):1;prefs.hiddenWidgets=Array.isArray(prefs.hiddenWidgets)?prefs.hiddenWidgets:[];prefs.hiddenModules=Array.isArray(prefs.hiddenModules)?prefs.hiddenModules:[];prefs.widgetOrder=Array.isArray(prefs.widgetOrder)?prefs.widgetOrder:[];const ordered=[...prefs.widgetOrder.filter(k=>widgets.some(w=>w[0]===k)),...widgets.map(w=>w[0]).filter(k=>!prefs.widgetOrder.includes(k))];prefs.widgetOrder=ordered}
+function normalize(){prefs.hiddenWidgets=Array.isArray(prefs.hiddenWidgets)?prefs.hiddenWidgets:[];prefs.hiddenModules=Array.isArray(prefs.hiddenModules)?prefs.hiddenModules:[];prefs.widgetOrder=Array.isArray(prefs.widgetOrder)?prefs.widgetOrder:[];const ordered=[...prefs.widgetOrder.filter(k=>widgets.some(w=>w[0]===k)),...widgets.map(w=>w[0]).filter(k=>!prefs.widgetOrder.includes(k))];prefs.widgetOrder=ordered}
 function render(){
  normalize();
  document.querySelectorAll('input[name="theme"]').forEach(r=>r.checked=r.value===(prefs.theme||''));
- $('scaleRange').value=Math.round(prefs.scale*100);$('scaleOut').textContent=Math.round(prefs.scale*100)+' %';
  const list=$('widgetList');list.replaceChildren();
  prefs.widgetOrder.forEach(key=>{
   const meta=widgets.find(w=>w[0]===key);if(!meta)return;
   const row=document.createElement('div');row.className='widget-row';row.draggable=true;row.dataset.key=key;
   const handle=document.createElement('button');handle.type='button';handle.className='drag-handle';handle.textContent='⠿';handle.title='Zum Verschieben ziehen';handle.setAttribute('aria-label',meta[1]+' verschieben');
   const copy=document.createElement('div');const name=document.createElement('div');name.className='widget-name';name.textContent=meta[1];const desc=document.createElement('span');desc.className='widget-desc';desc.textContent=meta[2];copy.append(name,desc);
-  const toggleLabel=document.createElement('label');toggleLabel.className='widget-toggle';const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=!prefs.hiddenWidgets.includes(key);toggle.addEventListener('change',()=>{prefs.hiddenWidgets=toggle.checked?prefs.hiddenWidgets.filter(x=>x!==key):[...prefs.hiddenWidgets,key];sendPreview()});toggleLabel.append(toggle,document.createTextNode('Anzeigen'));
-  const sizeWrap=document.createElement('label');sizeWrap.className='size-pick';sizeWrap.append(document.createTextNode('Größe'));const sizeSel=document.createElement('select');sizeSel.setAttribute('aria-label',meta[1]+': Größe');[['sm','Klein'],['md','Normal'],['lg','Groß']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sizeSel.append(o)});sizeSel.value=['sm','lg'].includes(prefs.widgetSizes[key])?prefs.widgetSizes[key]:'md';sizeSel.addEventListener('change',()=>{if(sizeSel.value==='md')delete prefs.widgetSizes[key];else prefs.widgetSizes[key]=sizeSel.value;sendPreview()});sizeWrap.append(sizeSel);
+  const toggleLabel=document.createElement('label');toggleLabel.className='widget-toggle';const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=!prefs.hiddenWidgets.includes(key);toggle.addEventListener('change',()=>{prefs.hiddenWidgets=toggle.checked?prefs.hiddenWidgets.filter(x=>x!==key):[...prefs.hiddenWidgets,key]});toggleLabel.append(toggle,document.createTextNode('Anzeigen'));
   const controls=document.createElement('div');controls.className='move-controls';
   [['↑',-1,'Nach oben'],['↓',1,'Nach unten']].forEach(([symbol,delta,label])=>{const b=document.createElement('button');b.type='button';b.textContent=symbol;b.title=label;b.setAttribute('aria-label',label);b.addEventListener('click',()=>move(key,delta));controls.append(b)});
-  row.append(handle,copy,toggleLabel,sizeWrap,controls);
+  row.append(handle,copy,toggleLabel,controls);
   row.addEventListener('dragstart',e=>{dragKey=key;row.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',key)});
   row.addEventListener('dragend',()=>{dragKey=null;row.classList.remove('dragging');list.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
   row.addEventListener('dragover',e=>{e.preventDefault();row.classList.add('over')});
@@ -158,17 +102,16 @@ function render(){
   list.append(row);
  });
  const moduleList=$('moduleChoices');moduleList.replaceChildren();
- modules.forEach(([href,label])=>{const row=document.createElement('label');row.className='module-choice';const check=document.createElement('input');check.type='checkbox';check.checked=!prefs.hiddenModules.includes(href);check.addEventListener('change',()=>{prefs.hiddenModules=check.checked?prefs.hiddenModules.filter(x=>x!==href):[...prefs.hiddenModules,href];sendPreview()});const text=document.createElement('span');text.textContent=label;row.append(check,text);moduleList.append(row)});
- sendPreview();
+ modules.forEach(([href,label])=>{const row=document.createElement('label');row.className='module-choice';const check=document.createElement('input');check.type='checkbox';check.checked=!prefs.hiddenModules.includes(href);check.addEventListener('change',()=>{prefs.hiddenModules=check.checked?prefs.hiddenModules.filter(x=>x!==href):[...prefs.hiddenModules,href]});const text=document.createElement('span');text.textContent=label;row.append(check,text);moduleList.append(row)});
 }
 function move(key,delta){const i=prefs.widgetOrder.indexOf(key),j=Math.max(0,Math.min(prefs.widgetOrder.length-1,i+delta));if(i<0||i===j)return;const [item]=prefs.widgetOrder.splice(i,1);prefs.widgetOrder.splice(j,0,item);render()}
-function save(){prefs.theme=document.querySelector('input[name="theme"]:checked')?.value||'';try{localStorage.setItem(storageKey(),JSON.stringify(prefs));localStorage.setItem('velog:dashboard:lastUid',uid);savedSnapshot=snapshot();if(prefs.theme)localStorage.setItem('velog:dashboard:theme',prefs.theme);else localStorage.removeItem('velog:dashboard:theme');status('Gespeichert. Dein Dashboard zeigt ab sofort diese Anordnung.');$('toDashboard').hidden=false;sendPreview()}catch{status('Speichern im Browser nicht möglich. Prüfe die Browsereinstellungen.',true)}}
+function save(){prefs.theme=document.querySelector('input[name="theme"]:checked')?.value||'';try{localStorage.setItem(storageKey(),JSON.stringify(prefs));localStorage.setItem('velog:dashboard:lastUid',uid);if(prefs.theme)localStorage.setItem('velog:dashboard:theme',prefs.theme);else localStorage.removeItem('velog:dashboard:theme');status('Gespeichert. Dein Dashboard zeigt ab sofort diese Anordnung.');$('toDashboard').hidden=false}catch{status('Speichern im Browser nicht möglich. Prüfe die Browsereinstellungen.',true)}}
 $('save').addEventListener('click',save);
-$('showAll').addEventListener('click',()=>{prefs.hiddenWidgets=[];prefs.hiddenModules=[];prefs.widgetSizes={};prefs.scale=1;render();status('Alle Bereiche sind aktiviert. Klicke auf „Änderungen speichern“.')});
-$('reset').addEventListener('click',()=>{prefs={theme:'',hiddenWidgets:[],hiddenModules:[],widgetOrder:widgets.map(w=>w[0]),widgetSizes:{},scale:1};render();status('Standardlayout geladen. Klicke auf „Änderungen speichern“, um es zu übernehmen.')});
+$('showAll').addEventListener('click',()=>{prefs.hiddenWidgets=[];prefs.hiddenModules=[];render();status('Alle Bereiche sind aktiviert. Klicke auf „Änderungen speichern“.')});
+$('reset').addEventListener('click',()=>{prefs={theme:'',hiddenWidgets:[],hiddenModules:[],widgetOrder:widgets.map(w=>w[0]),hiddenModules:[]};render();status('Standardlayout geladen. Klicke auf „Änderungen speichern“, um es zu übernehmen.')});
 async function start(){
  if(!config?.apiKey||!config?.authDomain||!config?.databaseURL){status('Firebase-Konfiguration fehlt. Bitte öffne die Seite über das VE-Log-Intranet.',true);return}
- try{const [appSDK,authSDK]=await Promise.all([import('https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js')]);const app=appSDK.getApps().length?appSDK.getApp():appSDK.initializeApp(config);authSDK.onAuthStateChanged(authSDK.getAuth(app),user=>{if(!user){$('main').hidden=true;status('Bitte melde dich zuerst über die VE-Log-Anmeldeseite an.',true);return}uid=user.uid;try{prefs={theme:'',hiddenWidgets:[],widgetOrder:widgets.map(w=>w[0]),hiddenModules:[],...JSON.parse(localStorage.getItem(storageKey())||'{}')}}catch{prefs={theme:'',hiddenWidgets:[],widgetOrder:widgets.map(w=>w[0]),hiddenModules:[]}}normalize();savedSnapshot=snapshot();$('main').hidden=false;render();fitPreview();status('Angemeldet. Du kannst deine Dashboard-Bereiche jetzt anordnen.')})}catch(e){status('Anmeldung konnte nicht geprüft werden. '+(e?.message||''),true)}
+ try{const [appSDK,authSDK]=await Promise.all([import('https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js')]);const app=appSDK.getApps().length?appSDK.getApp():appSDK.initializeApp(config);authSDK.onAuthStateChanged(authSDK.getAuth(app),user=>{if(!user){$('main').hidden=true;status('Bitte melde dich zuerst über die VE-Log-Anmeldeseite an.',true);return}uid=user.uid;try{prefs={theme:'',hiddenWidgets:[],widgetOrder:widgets.map(w=>w[0]),hiddenModules:[],...JSON.parse(localStorage.getItem(storageKey())||'{}')}}catch{prefs={theme:'',hiddenWidgets:[],widgetOrder:widgets.map(w=>w[0]),hiddenModules:[]}}normalize();$('main').hidden=false;render();status('Angemeldet. Du kannst deine Dashboard-Bereiche jetzt anordnen.')})}catch(e){status('Anmeldung konnte nicht geprüft werden. '+(e?.message||''),true)}
 }
 start();
 </script>
