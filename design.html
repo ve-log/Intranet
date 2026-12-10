@@ -30,7 +30,7 @@
 .module-choice input{accent-color:var(--brand)}
 .design-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .design-actions button{border:0;border-radius:9px;padding:11px 17px;font:inherit;font-weight:700;cursor:pointer}
-.design-actions a[hidden]{display:none!important}.primary{background:var(--brand,#8e2f2b);color:white}.secondary{background:#f1f3f5;color:#344054}
+.primary{background:var(--brand,#8e2f2b);color:white}.secondary{background:#f1f3f5;color:#344054}
 .status{margin-top:14px;font-size:14px;color:var(--muted)}.status.error{color:#b42318}
 @media(max-width:650px){.design-panel{padding:16px}.widget-row{grid-template-columns:36px minmax(0,1fr) auto}.move-controls{grid-column:2/-1}.drag-handle{width:34px;height:38px}}
 </style>
@@ -47,7 +47,7 @@
 <div class="shell">
 <header class="topbar"><div class="breadcrumb"><a href="dashboard.html">Arbeitsplatz</a> &nbsp;/&nbsp; <a href="einstellungen.html">Einstellungen</a> &nbsp;/&nbsp; <strong>Dashboard-Design</strong></div><a class="quiet-button" href="einstellungen.html">← Einstellungen</a></header>
 <main id="main" class="design-wrap" hidden>
-<div class="design-intro"><div class="eyebrow">Dein Arbeitsplatz · Deine Auswahl</div><h1>Dashboard gestalten</h1><p>Ziehe die Bereiche an die gewünschte Position oder nutze die Pfeile. Du kannst einzelne Bereiche ausblenden. Die Einstellungen gelten für dein Benutzerkonto in diesem Browser.</p></div>
+<div class="design-intro"><div class="eyebrow">Dein Arbeitsplatz · Deine Auswahl</div><h1>Dashboard gestalten</h1><p>Ziehe die Bereiche an die gewünschte Position oder nutze die Pfeile. Du kannst einzelne Bereiche ausblenden. Die Einstellungen gelten nur für dein eigenes Benutzerkonto.</p></div>
 <section class="design-panel"><h2>Dashboard-Layout</h2><p class="hint">Mit dem Griff links kannst du einen Bereich per Drag-and-drop verschieben. Auf kleinen Bildschirmen kannst du die Pfeile verwenden.</p><div id="widgetList" class="widget-list"></div></section>
 <section class="design-panel"><h2>Design-Vorlage</h2><p class="hint">Wähle die Farb- und Darstellungsvariante deines Dashboards.</p><div class="theme-grid">
 <label class="theme-option"><input type="radio" name="theme" value=""><span class="swatch" style="background:linear-gradient(135deg,#18243b 50%,#f5f6f8 50%)"></span><span><strong>Business</strong><br><small>Standard</small></span></label>
@@ -56,7 +56,7 @@
 <label class="theme-option"><input type="radio" name="theme" value="dark"><span class="swatch" style="background:linear-gradient(135deg,#10141f 50%,#30384d 50%)"></span><span><strong>Dunkelmodus</strong></span></label>
 </div></section>
 <section class="design-panel"><h2>Deine Bereiche</h2><p class="hint">Hier kannst du Portalbereiche ein- oder ausblenden. Deine Berechtigungen bleiben unverändert.</p><div id="moduleChoices" class="module-list"></div>
-<div class="design-actions"><button class="primary" id="save" type="button">Änderungen speichern</button><button class="secondary" id="showAll" type="button">Alles anzeigen</button><button class="secondary" id="reset" type="button">Standard wiederherstellen</button><a class="secondary" id="toDashboard" href="dashboard.html" hidden style="display:inline-block;text-decoration:none;border-radius:9px;padding:11px 17px;font-weight:700">Zum Dashboard →</a></div><p id="status" class="status" role="status" aria-live="polite"></p></section>
+<div class="design-actions"><button class="primary" id="save" type="button">Änderungen speichern</button><button class="secondary" id="showAll" type="button">Alles anzeigen</button><button class="secondary" id="reset" type="button">Standard wiederherstellen</button></div><p id="status" class="status" role="status" aria-live="polite"></p></section>
 </main></div>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -75,7 +75,7 @@ const modules=[
  ['zeiterfassung.html','Arbeitszeiten'],['krankmeldung.html','Krankmeldung'],['schulungen.html','Schulungen'],
  ['../personal/personalmanagement.html','Personalmanagement'],['../betrieb/fahrzeuge.html','Fuhrpark'],
  ['../formulare/formular.html','Formulare'],['urlaub.html','Urlaub'],
- ['../personal/genehmigungen.html','Anträge & Genehmigungen']
+ ['../personal/genehmigungen.html','Anträge & Genehmigungen'],['../personal/hr-uebersicht.html','HR & Buchhaltung']
 ];
 let uid=null,prefs={theme:'',hiddenWidgets:[],widgetOrder:[],hiddenModules:[]},dragKey=null;
 const storageKey=()=>`velog:dashboard:preferences:${uid}`;
@@ -105,7 +105,7 @@ function render(){
  modules.forEach(([href,label])=>{const row=document.createElement('label');row.className='module-choice';const check=document.createElement('input');check.type='checkbox';check.checked=!prefs.hiddenModules.includes(href);check.addEventListener('change',()=>{prefs.hiddenModules=check.checked?prefs.hiddenModules.filter(x=>x!==href):[...prefs.hiddenModules,href]});const text=document.createElement('span');text.textContent=label;row.append(check,text);moduleList.append(row)});
 }
 function move(key,delta){const i=prefs.widgetOrder.indexOf(key),j=Math.max(0,Math.min(prefs.widgetOrder.length-1,i+delta));if(i<0||i===j)return;const [item]=prefs.widgetOrder.splice(i,1);prefs.widgetOrder.splice(j,0,item);render()}
-function save(){prefs.theme=document.querySelector('input[name="theme"]:checked')?.value||'';try{localStorage.setItem(storageKey(),JSON.stringify(prefs));localStorage.setItem('velog:dashboard:lastUid',uid);if(prefs.theme)localStorage.setItem('velog:dashboard:theme',prefs.theme);else localStorage.removeItem('velog:dashboard:theme');status('Gespeichert. Dein Dashboard zeigt ab sofort diese Anordnung.');$('toDashboard').hidden=false}catch{status('Speichern im Browser nicht möglich. Prüfe die Browsereinstellungen.',true)}}
+function save(){prefs.theme=document.querySelector('input[name="theme"]:checked')?.value||'';try{localStorage.setItem(storageKey(),JSON.stringify(prefs));if(prefs.theme)localStorage.setItem('velog:dashboard:theme',prefs.theme);else localStorage.removeItem('velog:dashboard:theme');status('Gespeichert. Dein Dashboard wird beim nächsten Öffnen in dieser Anordnung angezeigt.')}catch{status('Speichern im Browser nicht möglich. Prüfe die Browsereinstellungen.',true)}}
 $('save').addEventListener('click',save);
 $('showAll').addEventListener('click',()=>{prefs.hiddenWidgets=[];prefs.hiddenModules=[];render();status('Alle Bereiche sind aktiviert. Klicke auf „Änderungen speichern“.')});
 $('reset').addEventListener('click',()=>{prefs={theme:'',hiddenWidgets:[],hiddenModules:[],widgetOrder:widgets.map(w=>w[0]),hiddenModules:[]};render();status('Standardlayout geladen. Klicke auf „Änderungen speichern“, um es zu übernehmen.')});
